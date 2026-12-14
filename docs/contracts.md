@@ -157,3 +157,35 @@ Every change to a session holds an exclusive operating-system lock on `.session.
 ## Backlog handoff
 
 The export is a single Agentic Backlog Kit `Bug` add payload. It requires explicit planning inputs and includes the QA session/finding IDs in the description. Its `source`, `agentic-qa-kit:session=<session>;finding=<finding>`, is unique in the receiving manifest, so the backlog kit refuses a second item for the same finding. Export does not ingest or synchronize the item.
+
+## Stable surface and versioning
+
+From 1.0, the parts below change only in a major version. Before 1.0 a break is
+named in the pull request and `CHANGELOG.md` instead, as the organization's
+`CONTRIBUTING.md` requires.
+
+- **Ledger files.** The project manifest at schema version 1 and sessions at
+  schema version 2, with the attempt, finding, obligation, continuation,
+  production-authorization and receipt records described above. A reader of
+  1.0 keeps reading version-1 sessions; `migrate` stays available.
+- **Commands.** The `qa.py` and `aqk` commands `init`, `validate`,
+  `session-create`, `attempt-add`, `finding-add`, `finding-update`,
+  `session-close`, `summary`, `metrics`, `trials`, `show`, `migrate` and
+  `backlog-export`, their arguments and flags, and the meaning of their exit
+  status: 0 on success, 2 when the ledger rejects the input with a message on
+  standard error.
+- **Command output.** The JSON fields each command prints. A minor version may
+  add a field; removing or renaming one, or changing what it means, is a break.
+- **Backlog handoff.** The export stays one Agentic Backlog Kit `Bug` add
+  payload with the `source` described above. Its shape is that kit's ingestion
+  contract, so a change made there is versioned there and followed here.
+
+Not part of the stable surface: the Python modules under `src/`, skill wording
+and references (they change as evaluations show where they fall short), byte
+budgets, and evaluation fixtures and lane scripts.
+
+A minor version may add commands, flags, optional record fields and new
+session modes. It may also reject input that the documentation already said
+was invalid, when that fixes a defect. A field or command due to go is first
+marked deprecated here and in `CHANGELOG.md`, keeps working for at least one
+minor version, and is removed only in the next major version.
