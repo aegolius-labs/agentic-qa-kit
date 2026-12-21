@@ -77,9 +77,13 @@ class ParseStreamTests(unittest.TestCase):
         limited = parse_stream(
             [INIT, _event(type="result", result="You've hit your session limit", is_error=True)]
         )
+        hourly = parse_stream(
+            [INIT, _event(type="result", result="You've hit your 5-hour limit · resets 1:50pm", is_error=True)]
+        )
         timed_out = parse_stream([INIT, _event(type="lane_timeout", seconds=1)])
 
         self.assertTrue(limited["limited"])
+        self.assertTrue(hourly["limited"])
         self.assertTrue(timed_out["timed_out"])
 
 

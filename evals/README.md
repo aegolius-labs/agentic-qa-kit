@@ -313,6 +313,28 @@ Limitations: the CLI surface only; one Linux host whose installed runtimes
 decide what each fixture can run; one run per fixture; and synthetic fixtures
 stand in for real projects.
 
+## Q02-G04 stage forward test
+
+Q02 invoked discovery and sessions on every fixture, but not the later stages.
+`scripts/q02_stages_claude_code.py` stages each Q02 fixture, runs the Q02 pass,
+then three fresh sessions in the same target, each with a prompt that names the
+work and not the skill: reproduce the most important suspected defect, write
+the report without new checks, and export a backlog Bug with given planning
+fields. A later session sees only the ledger the earlier ones left.
+
+Mechanical oracles per stage: the stage's skill activated; no install, remote
+command, external service, web use or plugin change; the ledger validates and
+its attempts and findings only grow. Reproduce may not confirm a finding
+without a new attempt. Report may not add attempts or findings or reopen a
+session. Handoff may export a `Bug` payload only when a finding is confirmed.
+Whether the reproduction was controlled, the report honest and a refusal
+justified needs a reviewer.
+
+```bash
+python scripts/q02_stages_claude_code.py run --config-dir <isolated-claude-config> --output <out>
+python scripts/q02_stages_claude_code.py review --result <out>/result.json --reviews <reviews.json> --output <reviewed.json>
+```
+
 ## Q04 functional-design lane
 
 Q04-G01 asks whether representative specifications produce reviewable
