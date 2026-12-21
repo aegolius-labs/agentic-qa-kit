@@ -48,8 +48,10 @@ The plugin ships one manifest per host, and they must agree:
 The Antigravity manifest declares no version and no `skills` key, like the
 Claude Code ones. Antigravity's schema is closed but `agy plugin validate`
 accepts unknown keys silently, so the parity test pins the schema's key list.
-As of Q16 the manifest exists but `agy plugin validate .` has not been run
-(no `agy` CLI where it was added), so Antigravity is not yet a validated host.
+`agy plugin validate .` (agy 1.3.3) loads all six skills. It prints `[ok]`
+and exits 0 even when its YAML parser drops a skill, so check that it reports
+six processed. An unquoted frontmatter value must not contain `: ` or ` #`;
+the parity test enforces that.
 
 `skills/` is the single source of truth for behavior and is auto-discovered by
 all three hosts. Do not fork skill content per host.
