@@ -1,6 +1,6 @@
 # Agentic QA Kit Roadmap
 
-Last updated: 2026-12-14
+Last updated: 2026-12-21
 
 ## Product goal
 
@@ -99,10 +99,10 @@ Claude Code, Codex and Antigravity are equally supported hosts (owner decision, 
 
 ### M8 - 1.0 release criteria
 
-Proposed 2026-12-14, waiting for the owner's decision. The organization's
+Proposed 2026-12-14 and accepted as proposed by the owner on 2026-12-21,
+including the proposed answer to each open question below. The organization's
 `CONTRIBUTING.md` says 1.0 is cut deliberately, against each product's
-published criteria, and nothing in this repository published them before. Until
-the owner accepts this list, it is a proposal and no breaking marker may merge.
+published criteria; these are this kit's. No breaking marker merges before 1.0.
 
 **What 1.0 promises.** The ledger's contracts are stable: the session schema
 (version 2), the attempt, finding and continuation records, the `qa.py`/`aqk`
@@ -125,27 +125,27 @@ Must-haves, each with its source:
 - [ ] 1.0-D: Add and run the adverse-condition cases: dirty worktree, missing
   runtime, flaky test, generated code, external service and permission denial
   (M3, Q02-G03).
-- [ ] 1.0-E: Show that the ledger survives concurrent and interrupted writes on
-  Linux, Windows and macOS (Q09-G01). Pull request 39 adds the tests.
+- [x] 1.0-E: Show that the ledger survives concurrent and interrupted writes on
+  Linux, Windows and macOS (Q09-G01). Pull request 39 merged 2026-12-21.
 - [ ] 1.0-F: Settle the open owner decision Q04-G02, whether a static read
   counts as exercising an obligation, before the obligation ledger is frozen.
 - [ ] 1.0-G: Rewrite the README's limitations for 1.0 (they still describe
   0.1.0), and promote the released 0.15.0 section that `CHANGELOG.md` still
   lists as unreleased.
 
-Open questions for the owner, with the proposed answer first:
+Questions the owner settled on 2026-12-21, each with the proposed answer:
 
 1. Do the remaining technique packs (M4) and agentic-assurance work (M6, Q08-G04)
-   gate 1.0? Proposed: no. They add guidance and fields without breaking the
+   gate 1.0? Decided: no. They add guidance and fields without breaking the
    stable surface, so they ship as minor releases after 1.0.
-2. Does Seam B (Q17) gate 1.0? Proposed: no. The framework owns the contract
+2. Does Seam B (Q17) gate 1.0? Decided: no. The framework owns the contract
    and has not built it (`aio-agentic-sdlc` ROADMAP M5). The kit ships 1.0
    standalone, and Q17 lands as a minor release once the contract exists.
 3. Does the Codex lane (Q10) gate 1.0? The critical path says Q10 rejoins
-   before release. Proposed: no. Codex stays supported, its weaker evidence is
+   before release. Decided: no. Codex stays supported, its weaker evidence is
    a stated limitation, and Q10 continues after 1.0.
 
-Not gating 1.0 under the proposal: M4's remaining packs, M6, Q01-G06, Q03-G02,
+Not gating 1.0: M4's remaining packs, M6, Q01-G06, Q03-G02,
 Q04-G03, Q05-G02, Q07-G01, Q10 and Q17.
 
 ## Current checkpoint
