@@ -128,8 +128,9 @@ Must-haves, each with its source:
   (M3, Q02-G03).
 - [x] 1.0-E: Show that the ledger survives concurrent and interrupted writes on
   Linux, Windows and macOS (Q09-G01). Pull request 39 merged 2026-12-21.
-- [ ] 1.0-F: Settle the open owner decision Q04-G02, whether a static read
+- [x] 1.0-F: Settle the open owner decision Q04-G02, whether a static read
   counts as exercising an obligation, before the obligation ledger is frozen.
+  Decided 2026-12-21: never (pull request 44).
 - [ ] 1.0-G: Rewrite the README's limitations for 1.0 (they still describe
   0.1.0), and promote the released 0.15.0 section that `CHANGELOG.md` still
   listed as unreleased. The changelog half is done (0.15.0 promoted in pull
