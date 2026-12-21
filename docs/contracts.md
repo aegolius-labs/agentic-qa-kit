@@ -57,7 +57,10 @@ An attempt records the action actually performed, not a proposed command:
 Retries never replace the first result.
 
 An attempt may name `obligation_ids`: obligations of its own charter that it
-exercised.
+exercised. An attempt that only read code, configuration or documentation and
+ran nothing sets `static: true` (owner decision Q04-G02, 2026-12-21). Its
+outcome stands, so a static read can still support a finding, but it never
+counts as exercising an obligation.
 
 ## Obligations
 
@@ -66,8 +69,9 @@ from the specification. Each has a unique `id`, a `technique` (`partition`,
 `boundary`, `decision-table`, `state-transition`, `scenario`, `combinatorial`,
 `property` or `other`), the `source` it was derived from, a `statement` of the
 case, and an independent `oracle`. `summary` counts them per session:
-`exercised` when a linked attempt passed or failed, `inconclusive` when linked
-attempts were only inconclusive or errors, and `unexercised` otherwise. That is
+`exercised` when a linked attempt that ran something passed or failed,
+`inconclusive` when linked attempts were only inconclusive, errors or static
+reads, and `unexercised` otherwise. That is
 coverage of the design model. It is not code coverage and not evidence that
 defects are absent.
 
