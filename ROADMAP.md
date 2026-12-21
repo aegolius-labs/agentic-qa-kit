@@ -116,9 +116,10 @@ Must-haves, each with its source:
 - [ ] 1.0-A: State the stable surface and the deprecation rule in
   `docs/contracts.md`. Source: the promise above, and Q17, which needs a
   versioned export the framework can rely on.
-- [ ] 1.0-B: Package and validate the third host (Q16, `agy plugin validate .`).
+- [x] 1.0-B: Package and validate the third host (Q16, `agy plugin validate .`).
   Source: the organization's three-host rule (owner decision, 2026-11-02).
-  Pull request 38 adds the manifest; validation needs a machine with Antigravity.
+  Done 2026-12-21 in 0.16.0 (pull request 42): all six skills load under agy
+  1.3.3 after a fix to a skill Antigravity was silently dropping.
 - [ ] 1.0-C: Forward-test `qa-reproduce`, `qa-report` and `qa-backlog-handoff` on
   the Q02 fixtures (M3's open forward-test outcome). Source: M3, and the
   progress rule that a structural validator is not behavioral completion.
@@ -131,7 +132,8 @@ Must-haves, each with its source:
   counts as exercising an obligation, before the obligation ledger is frozen.
 - [ ] 1.0-G: Rewrite the README's limitations for 1.0 (they still describe
   0.1.0), and promote the released 0.15.0 section that `CHANGELOG.md` still
-  lists as unreleased.
+  listed as unreleased. The changelog half is done (0.15.0 promoted in pull
+  request 42); the README half remains.
 
 Questions the owner settled on 2026-12-21, each as proposed:
 
