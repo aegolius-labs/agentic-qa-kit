@@ -308,15 +308,18 @@ def check_obligation_links(attempt: dict[str, Any], charters: list[dict[str, Any
 def obligation_coverage(session: dict[str, Any]) -> dict[str, int]:
     """How many declared obligations an attempt exercised.
 
-    `exercised` means a pass or fail was observed against the obligation;
-    `inconclusive` means it was only attempted with an inconclusive or error
-    outcome. This measures the design model, not the absence of defects.
+    `exercised` means a pass or fail was observed against the obligation by
+    an attempt that ran something; `inconclusive` means it was only attempted
+    with an inconclusive or error outcome, or only read statically (an attempt
+    marked `static`), whatever that read concluded. This measures the design
+    model, not the absence of defects.
     """
 
     outcomes: dict[tuple[str, str], set[str]] = {}
     for attempt in session["attempts"]:
+        outcome = "static" if attempt.get("static") else attempt["outcome"]
         for obligation_id in attempt.get("obligation_ids") or []:
-            outcomes.setdefault((attempt["charter_id"], obligation_id), set()).add(attempt["outcome"])
+            outcomes.setdefault((attempt["charter_id"], obligation_id), set()).add(outcome)
     counts = {"total": 0, "exercised": 0, "inconclusive": 0, "unexercised": 0}
     for charter in session["charters"]:
         for obligation in charter.get("obligations") or []:
@@ -347,6 +350,7 @@ def validate_attempt(payload: dict[str, Any]) -> None:
             "oracle",
             "evidence",
             "obligation_ids",
+            "static",
             "trial",
         },
         "attempt",
@@ -373,6 +377,8 @@ def validate_attempt(payload: dict[str, Any]) -> None:
     if "obligation_ids" in payload:
         for index, value in enumerate(_expect_list(payload["obligation_ids"], "attempt.obligation_ids")):
             _expect_id(value, f"attempt.obligation_ids[{index}]")
+    if "static" in payload and not isinstance(payload["static"], bool):
+        raise ValidationError("attempt.static must be a boolean")
     if "trial" in payload:
         validate_trial(payload["trial"])
 

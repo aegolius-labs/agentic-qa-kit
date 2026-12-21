@@ -8,6 +8,36 @@ computed version and promotes that section when it publishes.
 
 ## [Unreleased]
 
+### Changed
+
+- A static read never exercises a test obligation (Q04-G02, owner decision
+  2026-12-21). An attempt that ran nothing may set `static: true`. Its outcome
+  stands, so it can still support a finding, but `summary` and `metrics`
+  count the obligations it links as inconclusive, not exercised. Coverage
+  reported for repositories without runnable tests will drop.
+
+## [0.16.0] - 2026-12-21
+
+### Added
+
+- Antigravity host manifest (Q16): `.antigravity-plugin/plugin.json`
+  describes the plugin over the same `skills/`, declaring no version, as in
+  `agentic-backlog-kit`. `tests/test_host_manifest_parity.py` now requires it,
+  checks its identity against the Codex and Claude Code manifests, and pins the
+  published schema's key list because `agy plugin validate` accepts unknown
+  keys. `agy plugin validate .` (agy 1.3.3, 2026-12-21) processes all six
+  skills. The plugin has not yet been exercised in an Antigravity session.
+
+### Fixed
+
+- Antigravity silently dropped `qa-backlog-handoff`: its description held an
+  unquoted `: `, which is not a valid plain YAML value, and `agy plugin
+  validate .` still printed `[ok]` with five skills processed. The description
+  is reworded, and a parity test rejects `: ` or ` #` in any unquoted
+  frontmatter value.
+
+## [0.15.0] - 2026-11-11
+
 ### Added
 
 - Rollback of partial side effects (Q08-G04, M6): a new `agentic-oracles`
