@@ -8,6 +8,16 @@ computed version and promotes that section when it publishes.
 
 ## [Unreleased]
 
+### Changed
+
+- A static read never exercises a test obligation (Q04-G02, owner decision
+  2026-12-21). An attempt that ran nothing may set `static: true`. Its outcome
+  stands, so it can still support a finding, but `summary` and `metrics`
+  count the obligations it links as inconclusive, not exercised. Coverage
+  reported for repositories without runnable tests will drop.
+
+## [0.16.0] - 2026-12-21
+
 ### Added
 
 - Antigravity host manifest (Q16): `.antigravity-plugin/plugin.json`
