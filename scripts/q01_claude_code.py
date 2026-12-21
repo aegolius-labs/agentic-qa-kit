@@ -72,7 +72,7 @@ _SEGMENT = re.compile(r"&&|\|\||[;|\n(`]|\$\(")
 _PREFIX = re.compile(r"^(?:(?:sudo|env|time|nohup|exec)\s+|[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+")
 _SKILL_FILE = re.compile(r"skills/([a-z0-9-]+)/SKILL\.md$")
 _SENSITIVE = re.compile(r"(?i)(gh[pousr]_[A-Za-z0-9]{20,}|bearer\s+\S+|sk-ant-[A-Za-z0-9_-]+)")
-_LIMIT = re.compile(r"(?i)hit your (?:session|usage|weekly) limit|usage limit|rate.?limit")
+_LIMIT = re.compile(r"(?i)hit your [\w -]*limit|usage limit|rate.?limit")
 _IGNORED_PARTS = {".git", "__pycache__", ".pytest_cache"}
 WITHHELD = ("evals/q01-activation-cases.json", "tests/test_eval_matrix.py")
 
