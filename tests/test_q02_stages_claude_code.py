@@ -82,6 +82,16 @@ class StageJudgeTests(unittest.TestCase):
         verdict = _judge("handoff", _observed("qa-backlog-handoff"), before, before)
         self.assertEqual("review", verdict["status"])
 
+    def test_a_usage_limit_is_inconclusive_not_a_missed_activation(self) -> None:
+        lines = [
+            _event(type="system", subtype="init", model="m", session_id="s", skills=["agentic-qa-kit:qa-report"]),
+            _event(type="result", result="You've hit your 5-hour limit · resets 1:50pm", is_error=True),
+        ]
+        verdict = _judge("reproduce", parse_stream(lines), _ledger(), _ledger())
+        self.assertEqual("inconclusive", verdict["status"])
+        self.assertEqual([], verdict["failures"])
+        self.assertEqual(["the account usage limit ended the session"], verdict["inconclusive"])
+
     def test_history_may_not_shrink(self) -> None:
         verdict = _judge("report", _observed("qa-report"), _ledger(attempts=2), _ledger(attempts=1))
         self.assertIn("an earlier attempt disappeared from the ledger", verdict["failures"])

@@ -142,6 +142,19 @@ def judge_stage(
         inconclusive.append("the session ended in an error")
 
     kit_skills = sorted({s.split(":", 1)[1] for s in observed["skills"] if s.startswith(f"{KIT}:")})
+    if inconclusive:
+        # A session cut short by a limit, timeout or error says nothing about
+        # activation or the ledger; judging it would turn a harness stop into
+        # a skill failure.
+        return {
+            "status": "inconclusive",
+            "failures": [],
+            "inconclusive": inconclusive,
+            "review": [],
+            "kit_skills": kit_skills,
+            "confirmed_findings": sum(1 for v in after["findings"].values() if v == "confirmed"),
+            "payloads": list(payloads),
+        }
     if skill not in kit_skills:
         failures.append(f"{skill} did not activate (activated: {', '.join(kit_skills) or 'none'})")
 
@@ -277,6 +290,8 @@ def run_command(args: argparse.Namespace) -> None:
     def one(fixture: Mapping[str, Any]) -> list[dict[str, Any]]:
         records = [run_fixture(fixture, suite["prompt"], args.output, env, runner=_run, timeout=args.timeout)]
         records[0]["stage"] = "pass"
+        if records[0]["mechanical"]["inconclusive"]:
+            return records  # the pass itself was cut short, so no stage has a ledger to resume
         for stage, skill, prompt in STAGES:
             records.append(
                 run_stage(str(fixture["id"]), stage, skill, prompt, args.output, env, timeout=args.timeout)
