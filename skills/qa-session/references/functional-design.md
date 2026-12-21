@@ -31,7 +31,7 @@ When the specification is silent or ambiguous, write the obligation down anyway 
 
 - Link each attempt to the obligations it exercised with `obligation_ids`.
 - Prefer existing tests that already exercise an obligation. Write a new probe only within the charter's authority.
-- Record each obligation's result as observed. A pass and a fail both count as exercised; `inconclusive` and `error` do not.
+- Record each obligation's result as observed. A pass and a fail both count as exercised; `inconclusive`, `error` and a static read do not. Set `static: true` on an attempt that ran nothing.
 
 ## Oracle independence
 
