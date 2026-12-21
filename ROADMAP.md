@@ -1,6 +1,6 @@
 # Agentic QA Kit Roadmap
 
-Last updated: 2026-11-11
+Last updated: 2026-12-14
 
 ## Product goal
 
@@ -306,7 +306,7 @@ ledger-chaining hazard (Q02-F01) and a measured payload-discovery cost for Q07
   - [x] Q09-F05: `.agentic-qa/manifest.json` `defaults.evidence_root` was validated but never used. Owner decision (2026-10-22): honor it. The ledger stores sessions under it and refuses a root that resolves outside the repository.
   - [x] Q09-F06: `CLAUDE.md` under-stated the plugin manifest's accepted validator warnings (2026-10-16).
   - [x] Q09-F07: The roadmap's date and its links to uncommitted Q01 results had gone stale (2026-10-16).
-  - [ ] Q09-G01: Probe concurrent writes on Windows and macOS, and interrupted writes with authorization; the 2026-10-16 sessions covered Linux and Python 3.13 only.
+  - [x] Q09-G01: Probe concurrent writes on Windows and macOS, and interrupted writes with authorization; the 2026-10-16 sessions covered Linux and Python 3.13 only. Done 2026-12-14 at unit level: the 12-writer test has run on Linux, Windows and macOS with Python 3.11-3.14 in CI since 2026-10-16, and `tests/test_interrupted_writes.py` shows that a write interrupted before its rename or while serializing leaves the session byte-identical with no temporary file, and that a writer killed while holding the session lock does not block the next one. These run the ledger in a temporary folder, not a plugin session.
 
 ### Q10 - Restore the Codex secondary lane
 
