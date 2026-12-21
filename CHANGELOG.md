@@ -8,6 +8,8 @@ computed version and promotes that section when it publishes.
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-21
+
 ### Changed
 
 - A static read never exercises a test obligation (Q04-G02, owner decision
