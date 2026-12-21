@@ -162,6 +162,22 @@ class HostManifestParityTests(unittest.TestCase):
                 name, r"^[a-z0-9]+(-[a-z0-9]+)*$", f"{path}: name must be kebab-case"
             )
 
+    def test_skill_frontmatter_values_are_plain_yaml_scalars(self) -> None:
+        # An unquoted YAML value may not contain ": " or " #". Claude Code and
+        # Codex tolerate it, but Antigravity's parser drops the skill, and
+        # `agy plugin validate .` still prints [ok] and exits 0 with one skill
+        # fewer processed (found 2026-12-21 with agy 1.3.3).
+        for path in sorted((ROOT / "skills").glob("*/SKILL.md")):
+            frontmatter = path.read_text(encoding="utf-8").split("---", 2)[1]
+            for line in frontmatter.splitlines():
+                if not line or line.startswith((" ", "#")):
+                    continue
+                _, _, value = line.partition(": ")
+                if value[:1] in {'"', "'"}:
+                    continue
+                self.assertNotIn(": ", value, f"{path}: quote this value: {line[:60]}")
+                self.assertNotIn(" #", value, f"{path}: quote this value: {line[:60]}")
+
 
 if __name__ == "__main__":
     unittest.main()
