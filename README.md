@@ -1,6 +1,6 @@
 # Agentic QA Kit
 
-Agentic QA Kit is a plugin for evidence-centered software quality assurance, supported on Claude Code and Codex, with Antigravity planned (roadmap item Q16). It equips agents to discover unfamiliar codebases, design risk-based QA work, run bounded sessions, identify and reproduce defects, preserve auditable evidence, and hand confirmed work to a backlog system.
+Agentic QA Kit is a plugin for evidence-centered software quality assurance, supported on Claude Code, Codex and Antigravity. It equips agents to discover unfamiliar codebases, design risk-based QA work, run bounded sessions, identify and reproduce defects, preserve auditable evidence, and hand confirmed work to a backlog system.
 
 The design is derived from `Modern_Quality_Engineering_2026.md`: quality is a contextual claim supported by versioned evidence, not a test count or a green dashboard.
 
@@ -39,8 +39,8 @@ This repository does not manage a backlog. `qa-backlog-handoff` emits one `Bug` 
 
 `skills/` is the single source of truth for behavior on every host and is
 auto-discovered. Each host reads its own thin manifest: `.claude-plugin/` for
-Claude Code, `.codex-plugin/plugin.json` for Codex. Skill content is never forked
-per host.
+Claude Code, `.codex-plugin/plugin.json` for Codex, `.antigravity-plugin/plugin.json`
+for Antigravity. Skill content is never forked per host.
 
 Claude Code, from a checkout of this repository's parent directory:
 
@@ -68,6 +68,10 @@ at `0.1.0` and says it is already up to date; uninstall and install it once.
 For Codex, add this plugin to a local or repository marketplace and install it
 from the Plugins Directory.
 
+Antigravity, from a checkout: `agy plugin install ./agentic-qa-kit`. `agy plugin validate .`
+(agy 1.3.3) loads all six skills. It prints `[ok]` even when it skips a skill,
+so read the processed count, not the status.
+
 ## Limitations
 
 What 0.1.0 does not establish, so nobody has to infer it:
@@ -79,9 +83,10 @@ What 0.1.0 does not establish, so nobody has to infer it:
   [the lane result](evals/README.md#claude-code-lane-results).
 - **Codex is supported but less evidenced.** The Codex lane's observations are
   inconclusive on provenance (roadmap item Q10).
-- **Antigravity is not supported yet.** The organization supports Claude Code,
-  Codex and Antigravity equally, and this kit has no Antigravity manifest
-  (roadmap item Q16).
+- **Antigravity is validated but not exercised.** The organization supports
+  Claude Code, Codex and Antigravity equally. `agy plugin validate .` loads all
+  six skills, but no QA session has run in Antigravity, so activation and
+  behavior there have no evidence (roadmap item Q16-G01).
 - **The ledger trusts the agent.** It validates structure and history rules, but
   it does not run tests or check that evidence files say what an attempt
   claims. Evidence digests are optional.
