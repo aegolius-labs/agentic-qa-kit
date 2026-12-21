@@ -131,10 +131,10 @@ Must-haves, each with its source:
 - [x] 1.0-F: Settle the open owner decision Q04-G02, whether a static read
   counts as exercising an obligation, before the obligation ledger is frozen.
   Decided 2026-12-21: never (pull request 44).
-- [ ] 1.0-G: Rewrite the README's limitations for 1.0 (they still describe
+- [x] 1.0-G: Rewrite the README's limitations for 1.0 (they still describe
   0.1.0), and promote the released 0.15.0 section that `CHANGELOG.md` still
   listed as unreleased. The changelog half is done (0.15.0 promoted in pull
-  request 42); the README half remains.
+  request 42); the README half is done in pull request 45.
 
 Questions the owner settled on 2026-12-21, each as proposed:
 
