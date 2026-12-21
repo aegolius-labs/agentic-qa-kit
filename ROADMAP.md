@@ -133,7 +133,7 @@ Must-haves, each with its source:
   0.1.0), and promote the released 0.15.0 section that `CHANGELOG.md` still
   lists as unreleased.
 
-Questions the owner settled on 2026-12-21, each with the proposed answer:
+Questions the owner settled on 2026-12-21, each as proposed:
 
 1. Do the remaining technique packs (M4) and agentic-assurance work (M6, Q08-G04)
    gate 1.0? Decided: no. They add guidance and fields without breaking the
