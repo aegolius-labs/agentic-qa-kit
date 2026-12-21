@@ -5,6 +5,7 @@
   "environment": {"python": "3.11", "locale": "C.UTF-8"},
   "outcome": "fail",
   "exit_code": 1,
+  "static": false,
   "observation": "Total rounded down at the half-cent boundary",
   "oracle": "Expected half-up result from an independent Decimal calculation",
   "obligation_ids": ["ob-half-up"],

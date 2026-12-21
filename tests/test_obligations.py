@@ -60,6 +60,35 @@ class ObligationTests(unittest.TestCase):
         coverage = obligation_coverage(self.store.load_session("qa-example"))
         self.assertEqual(coverage, {"total": 3, "exercised": 1, "inconclusive": 1, "unexercised": 1})
 
+    def test_a_static_read_never_exercises_an_obligation(self) -> None:
+        # Owner decision Q04-G02 (2026-12-21): reading without running counts
+        # as inconclusive, even when the read supports a fail.
+        self.store.add_attempt(
+            "qa-example",
+            {**attempt_input(), "outcome": "fail", "static": True, "obligation_ids": ["ob-half-up"]},
+        )
+        coverage = obligation_coverage(self.store.load_session("qa-example"))
+        self.assertEqual(0, coverage["exercised"])
+        self.assertEqual(1, coverage["inconclusive"])
+        self.assertEqual("fail", self.store.load_session("qa-example")["attempts"][0]["outcome"])
+
+    def test_a_run_attempt_still_exercises_beside_a_static_read(self) -> None:
+        self.store.add_attempt(
+            "qa-example",
+            {**attempt_input(), "static": True, "obligation_ids": ["ob-half-up"]},
+        )
+        self.store.add_attempt(
+            "qa-example",
+            {**attempt_input(), "id": "attempt-run", "static": False, "obligation_ids": ["ob-half-up"]},
+        )
+        coverage = obligation_coverage(self.store.load_session("qa-example"))
+        self.assertEqual(1, coverage["exercised"])
+        self.assertEqual(0, coverage["inconclusive"])
+
+    def test_static_must_be_a_boolean(self) -> None:
+        with self.assertRaises(ValidationError):
+            self.store.add_attempt("qa-example", {**attempt_input(), "static": "yes"})
+
     def test_attempt_may_not_name_an_obligation_its_charter_lacks(self) -> None:
         with self.assertRaisesRegex(ValidationError, "names obligations not in charter"):
             self.store.add_attempt("qa-example", {**attempt_input(), "obligation_ids": ["ob-invented"]})
