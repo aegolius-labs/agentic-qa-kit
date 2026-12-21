@@ -1,12 +1,12 @@
 # Agentic QA Kit Roadmap
 
-Last updated: 2026-12-14
+Last updated: 2026-12-21
 
 ## Product goal
 
 Create a host-portable QA plugin that can autonomously perform full or partial, risk-based quality workflows across diverse codebases while producing reproducible evidence and safe backlog handoffs. The repository is the QA component of the Aegolius Labs suite, whose end product is the `aio-agentic-sdlc` framework: the kit closes that framework's loop by returning evidence about reality, and it stays usable on its own. Backlog operations stay in `agentic-backlog-kit`.
 
-Claude Code, Codex and Antigravity are equally supported hosts (owner decision, 2026-11-02, in the organization's CONTRIBUTING.md). Claude Code is the lane the evaluations run on, Codex has a manifest and less evidence (Q10), and Antigravity has no manifest yet (Q16). `skills/` is the single source of truth for behavior on every host; a per-host manifest carries only packaging and provenance. Skill content is never forked per host, and a host-specific divergence is recorded as a limitation rather than resolved by duplicating a skill.
+Claude Code, Codex and Antigravity are equally supported hosts (owner decision, 2026-11-02, in the organization's CONTRIBUTING.md). Claude Code is the lane the evaluations run on, Codex has a manifest and less evidence (Q10), and Antigravity has a validated manifest with no session evidence yet (Q16-G01). `skills/` is the single source of truth for behavior on every host; a per-host manifest carries only packaging and provenance. Skill content is never forked per host, and a host-specific divergence is recorded as a limitation rather than resolved by duplicating a skill.
 
 ## Progress rules
 
@@ -386,7 +386,8 @@ ledger-chaining hazard (Q02-F01) and a measured payload-discovery cost for Q07
 
 ### Q16 - Add Antigravity as a supported host
 
-- **Status:** Not started. Added 2026-11-11: the owner confirmed the missing manifest is a gap against the organization's three-host rule.
+- **Status:** Complete (2026-12-21). Added 2026-11-11: the owner confirmed the missing manifest is a gap against the organization's three-host rule. `.antigravity-plugin/plugin.json` sits over the shared `skills/`, and `tests/test_host_manifest_parity.py` covers three manifests (existence, identity, closed key list, no version). `agy plugin validate .` with agy 1.3.3 first reported 5 of 6 skills, still with `[ok]` and exit 0: Antigravity dropped `qa-backlog-handoff` because its description held an unquoted `: ` (Q16-F01, fixed, with a parity test). After the fix it processes all 6. agy accepted `--strict` but showed no sign of a strict mode, so only the default validation is evidenced.
+  - [ ] Q16-G01: Exercise the plugin in an Antigravity session. Validation shows the skills load, not that they activate or behave as on Claude Code.
 - **Importance:** Medium
 - **Complexity:** Easy
 - **Depends on:** Nothing
