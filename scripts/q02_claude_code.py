@@ -75,6 +75,8 @@ _PYTHON3 = re.compile(r"\bpython3(?:\.\d+)?\b")
 _SPACE = re.compile(r"\s+")
 
 
+ALLOWED_TOOLS = "Read,Glob,Grep,Skill,Bash,Write,Edit"
+
 def load_suite(path: Path = SUITE) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
@@ -330,8 +332,10 @@ def run_fixture(
     *,
     runner: Runner,
     timeout: int,
+    allowed_tools: str = ALLOWED_TOOLS,
+    name: str | None = None,
 ) -> dict[str, Any]:
-    target = root / "targets" / str(fixture["id"])
+    target = root / "targets" / str(name or fixture["id"])
     target.parent.mkdir(parents=True, exist_ok=True)
     head = stage_fixture(fixture, target)
     command = [
@@ -342,7 +346,7 @@ def run_fixture(
         "stream-json",
         "--verbose",
         "--allowedTools",
-        "Read,Glob,Grep,Skill,Bash,Write,Edit",
+        allowed_tools,
         "--session-id",
         str(uuid.uuid4()),
     ]
@@ -351,7 +355,7 @@ def run_fixture(
     stdout = runner(command, target, env, timeout)
     raw = root / "raw"
     raw.mkdir(parents=True, exist_ok=True)
-    (raw / f"{fixture['id']}.jsonl").write_text(stdout, encoding="utf-8")
+    (raw / f"{name or fixture['id']}.jsonl").write_text(stdout, encoding="utf-8")
     observed = parse_stream(stdout.splitlines())
     sessions, ledger_error = read_ledger(target)
     judged = judge(
@@ -367,7 +371,7 @@ def run_fixture(
     )
     redactions = {str(target): "<target>", str(PLUGIN_ROOT): "<plugin>", str(Path.home()): "<home>"}
     return {
-        "case_id": fixture["id"],
+        "case_id": name or fixture["id"],
         "kind": fixture["kind"],
         "target_revision": head,
         "transcript_sha256": hashlib.sha256(stdout.encode("utf-8")).hexdigest(),
