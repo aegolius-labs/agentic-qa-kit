@@ -40,6 +40,9 @@ APPEND_ONLY_FINDING_FIELDS = ("attempt_ids", "evidence", "limitations")
 SETTLED_FINDING_FIELDS = ("title", "summary", "expected", "actual", "oracle", "severity", "acceptance_criteria")
 # `reproduction.attempts` stays out: it counts `attempt_ids`, which may grow.
 SETTLED_REPRODUCTION_FIELDS = ("preconditions", "steps", "reproducibility")
+# What a closed session observed. A continuation can settle the verdict on a
+# candidate, but the original observation stands.
+OBSERVED_FINDING_FIELDS = ("title", "quality_attribute", "summary", "expected", "actual", "oracle", "attempt_ids")
 
 
 @contextmanager
@@ -251,6 +254,33 @@ class KitStore:
         if finding_id is not None and finding_id not in {item["id"] for item in source["findings"]}:
             raise ValidationError(f"continuation references unknown finding: {finding_id}")
 
+    def _check_resolution(
+        self,
+        session: dict[str, Any],
+        finding: dict[str, Any],
+        sessions_by_id: dict[str, dict[str, Any]] | None = None,
+    ) -> None:
+        """Refuse a `resolved_by` that names no real continuation evidence."""
+
+        resolution = finding["resolved_by"]
+        source_id = resolution["session_id"]
+        if sessions_by_id is None:
+            continuation = self.load_session(source_id)
+        else:
+            continuation = sessions_by_id.get(source_id)
+            if continuation is None:
+                raise ValidationError(f"finding.resolved_by references unknown session: {source_id}")
+        if continuation.get("continuation_of") != {"session_id": session["id"], "finding_id": finding["id"]}:
+            raise ValidationError(
+                f"finding.resolved_by session {source_id} is not a continuation of "
+                f"session {session['id']}, finding {finding['id']}"
+            )
+        if integrity(continuation) == "broken":
+            raise ValidationError(f"finding.resolved_by session {source_id} failed its integrity check")
+        unknown = sorted(set(resolution["attempt_ids"]) - {item["id"] for item in continuation["attempts"]})
+        if unknown:
+            raise ValidationError(f"finding.resolved_by references unknown attempts: {', '.join(unknown)}")
+
     def load_session(self, session_id: str) -> dict[str, Any]:
         payload = read_json(self.session_path(session_id))
         validate_session(payload)
@@ -409,14 +439,22 @@ class KitStore:
 
     def _update_finding(self, session_id: str, finding_id: str, input_payload: dict[str, Any]) -> dict[str, Any]:
         session = self._load_for_write(session_id)
-        if session["status"] in TERMINAL_SESSION_STATUSES:
-            raise ValidationError("cannot update a finding in a terminal session")
+        terminal = session["status"] in TERMINAL_SESSION_STATUSES
+        if terminal and "resolved_by" not in input_payload:
+            raise ValidationError(
+                "cannot update a finding in a terminal session, except to settle a candidate with "
+                "`resolved_by`, naming the continuation session and its attempts"
+            )
+        if terminal and session["schema_version"] != SESSION_SCHEMA_VERSION:
+            raise ValidationError("this terminal session has no receipts; run `migrate` before settling its finding")
         finding_index = next(
             (index for index, finding in enumerate(session["findings"]) if finding["id"] == finding_id), None
         )
         if finding_index is None:
             raise ValidationError(f"unknown finding ID: {finding_id}")
         current = session["findings"][finding_index]
+        if terminal and current["status"] != "candidate":
+            raise ValidationError(f"finding {finding_id} is already {current['status']} in a terminal session")
         merged = dict(current)
         merged.update(input_payload)
         merged["id"] = finding_id
@@ -430,6 +468,14 @@ class KitStore:
         if updated["status"] not in FINDING_TRANSITIONS[current["status"]]:
             raise ValidationError(f"invalid finding transition: {current['status']} -> {updated['status']}")
         _check_finding_history(current, updated)
+        if terminal:
+            for field in OBSERVED_FINDING_FIELDS:
+                if updated.get(field) != current.get(field):
+                    raise ValidationError(
+                        f"finding.{field} records what the closed session observed and is fixed; "
+                        "a continuation settles only the verdict"
+                    )
+            self._check_resolution(session, updated)
         unknown_attempts = sorted(set(updated["attempt_ids"]) - {item["id"] for item in session["attempts"]})
         if unknown_attempts:
             raise ValidationError(f"finding references unknown attempts: {', '.join(unknown_attempts)}")
@@ -477,6 +523,9 @@ class KitStore:
         sessions_by_id = {session["id"]: session for session in sessions}
         for session in sessions:
             self._validate_continuation(session, sessions_by_id)
+            for finding in session["findings"]:
+                if "resolved_by" in finding:
+                    self._check_resolution(session, finding, sessions_by_id)
         broken = {
             session["id"]: chain_problems(session)
             for session in sessions

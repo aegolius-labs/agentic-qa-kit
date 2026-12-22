@@ -93,6 +93,18 @@ A finding update keeps its history:
 - `attempt_ids`, `evidence` and `limitations` only grow, and existing entries are never removed or rewritten; and
 - once a finding leaves `candidate`, its `title`, `summary`, `expected`, `actual`, `oracle`, `severity`, `acceptance_criteria` and reproduction `preconditions`, `steps` and `reproducibility` are fixed (owner decision on Q09-F04, 2026-10-22). `reproduction.attempts` still counts the linked attempts as they grow. Callers may omit it on `finding-add` and `finding-update`, and the ledger counts `attempt_ids`; a supplied value must match. A later observation is a new attempt, or a continuation when the session is closed.
 
+A closed session's candidate can be settled once, by a continuation. A
+`finding-update` on the closed session must carry `resolved_by`, with the
+`session_id` of a session whose `continuation_of` names this session and
+finding, and the `attempt_ids` in it that support the verdict. The new status
+is `confirmed`, `not-reproduced` or `dismissed`. The title, quality attribute,
+summary, expected and actual behavior, oracle and linked attempts stay as the
+closed session recorded them. The session stays closed, and the update gets a
+`finding-update` receipt after `session-close`. A version-1 session must be
+migrated first. `validate` checks the link, and `backlog-export` names the
+continuation, its attempts and its target revision. No other write to a closed
+session's findings is accepted.
+
 ## Receipts
 
 A schema-version-2 session carries `receipts`, one per accepted write:

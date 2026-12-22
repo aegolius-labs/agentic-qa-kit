@@ -449,6 +449,7 @@ def validate_finding(payload: dict[str, Any]) -> None:
             "limitations",
             "acceptance_criteria",
             "suspected_root_cause",
+            "resolved_by",
         },
         "finding",
     )
@@ -497,6 +498,23 @@ def validate_finding(payload: dict[str, Any]) -> None:
             raise ValidationError("a confirmed finding requires acceptance criteria")
     if status == "not-reproduced" and reproducibility != "not-reproduced":
         raise ValidationError("a not-reproduced finding must use reproducibility 'not-reproduced'")
+    if "resolved_by" in payload:
+        validate_resolved_by(payload["resolved_by"], status)
+
+
+def validate_resolved_by(value: Any, status: str) -> None:
+    """The continuation session and attempts that settled a closed session's finding."""
+
+    record = _expect_object(value, "finding.resolved_by")
+    _reject_unknown(record, {"session_id", "attempt_ids"}, "finding.resolved_by")
+    _expect_id(record.get("session_id"), "finding.resolved_by.session_id")
+    attempt_ids = _expect_string_list(record.get("attempt_ids"), "finding.resolved_by.attempt_ids", nonempty=True)
+    for index, attempt_id in enumerate(attempt_ids):
+        _expect_id(attempt_id, f"finding.resolved_by.attempt_ids[{index}]")
+    if len(attempt_ids) != len(set(attempt_ids)):
+        raise ValidationError("finding.resolved_by.attempt_ids must be unique")
+    if status == "candidate":
+        raise ValidationError("a candidate finding cannot carry resolved_by")
 
 
 def normalize_finding(payload: dict[str, Any]) -> dict[str, Any]:
@@ -674,6 +692,10 @@ def validate_session(payload: dict[str, Any]) -> None:
         if unknown_attempts:
             raise ValidationError(
                 f"finding {finding['id']} references unknown attempts: {', '.join(unknown_attempts)}"
+            )
+        if "resolved_by" in finding and status not in TERMINAL_SESSION_STATUSES:
+            raise ValidationError(
+                f"finding {finding['id']} carries resolved_by, but its session is open; link its own attempts instead"
             )
         finding_ids.append(finding["id"])
     if len(finding_ids) != len(set(finding_ids)):

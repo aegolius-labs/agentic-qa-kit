@@ -8,6 +8,13 @@ computed version and promotes that section when it publishes.
 
 ## [Unreleased]
 
+### Fixed
+
+- A continuation can settle the candidate finding of the closed session it
+  continues. `finding-update` on that session accepts `resolved_by`, naming
+  the continuation and its attempts. Before, such a finding stayed a candidate
+  forever, so `backlog-export` always refused it.
+
 ## [0.17.0] - 2026-12-21
 
 ### Changed

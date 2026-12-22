@@ -161,7 +161,9 @@ def run(args: argparse.Namespace) -> Any:
         finding = next((item for item in session["findings"] if item["id"] == args.finding_id), None)
         if finding is None:
             raise ValidationError(f"unknown finding ID: {args.finding_id}")
-        payload = build_backlog_item(session, finding, read_json(Path(args.input)))
+        resolution = finding.get("resolved_by")
+        continuation = store.load_session(resolution["session_id"]) if resolution else None
+        payload = build_backlog_item(session, finding, read_json(Path(args.input)), continuation)
         if args.output:
             output = Path(args.output).resolve()
             atomic_write_json(output, payload)
