@@ -74,31 +74,41 @@ so read the processed count, not the status.
 
 ## Limitations
 
-What 0.1.0 does not establish, so nobody has to infer it:
+What the current release does not establish, so nobody has to infer it. Each
+item names the roadmap entry that tracks it.
 
-- **Activation evidence is narrow.** The Q01 Claude Code lane ran every case
-  once, on the headless CLI, against the skills as written at a commit. It shows
-  that each case can pass. It does not show how often a case passes, how the
-  desktop app behaves, or how this published artifact behaves. See
-  [the lane result](evals/README.md#claude-code-lane-results).
+- **Behavioral evidence is from single runs.** Every evaluation lane ran each
+  case once, on the headless Claude Code CLI, against the skills as written at
+  a commit. That shows a behavior can occur, not how often it does, how the
+  desktop app behaves, or how a published artifact behaves (Q01-G06, Q02-G03).
+  See [evals/README.md](evals/README.md).
+- **Three stages are not forward-tested on every fixture.** Discovery and
+  sessions ran on all eight Q02 fixtures. `qa-reproduce`, `qa-report` and
+  `qa-backlog-handoff` did not (Q02-G04, a 1.0 must-have).
+- **Adverse conditions are thinly covered.** Dirty worktrees, missing
+  runtimes, flaky tests, generated code, external services and permission
+  denial each appear in at most one fixture (M3, a 1.0 must-have).
 - **Codex is supported but less evidenced.** The Codex lane's observations are
-  inconclusive on provenance (roadmap item Q10).
-- **Antigravity is validated but not exercised.** The organization supports
-  Claude Code, Codex and Antigravity equally. `agy plugin validate .` loads all
-  six skills, but no QA session has run in Antigravity, so activation and
-  behavior there have no evidence (roadmap item Q16-G01).
-- **The ledger trusts the agent.** It validates structure and history rules, but
-  it does not run tests or check that evidence files say what an attempt
-  claims. Evidence digests are optional.
+  inconclusive on provenance (Q10).
+- **Antigravity is validated but not exercised.** `agy plugin validate .`
+  loads all six skills, but no QA session has run in Antigravity (Q16-G01).
+- **The ledger trusts the agent.** It validates structure and history rules
+  and seals every session write in a receipt chain. It does not run tests or
+  check that evidence says what an attempt claims. Only evidence files inside
+  the repository are digested. Whether an attempt ran anything is the agent's
+  own `static` mark.
 - **Locking is local.** Writers are serialized with an operating-system file
   lock, which network filesystems may not honor.
+- **Agentic-system assurance is partial.** Trials, control and rollback
+  oracles exist. Estimands, judges, drift, memory and multi-agent oracles, and
+  hidden scenario families do not yet (M6).
 - **No backlog of its own.** Handoff produces one Agentic Backlog Kit `Bug`
   payload. Ingestion and GitHub synchronization happen in that kit, under its
   plan and confirmation rules.
 - **No return path into aio-agentic-sdlc yet.** Inside that framework, a
   finding should usually reopen the responsible Intention node instead of
-  becoming a Bug, and the framework makes that choice. That contract (Seam B)
-  is not built on either side, so today the kit hands off Bugs only.
+  becoming a Bug, and the framework makes that choice. That contract (Seam B,
+  Q17) is not built on either side, so today the kit hands off Bugs only.
 - **Known open findings** are tracked in [ROADMAP.md](ROADMAP.md), including
   the Q09 self-QA results.
 
