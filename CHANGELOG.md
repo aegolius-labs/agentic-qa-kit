@@ -10,6 +10,14 @@ computed version and promotes that section when it publishes.
 
 ### Fixed
 
+- `backlog-export` of a finding settled by a continuation now counts the
+  continuation's attempts and lists their evidence. Before, the Bug understated
+  how often the defect was reproduced.
+
+## [0.17.1] - 2026-12-22
+
+### Fixed
+
 - A continuation can settle the candidate finding of the closed session it
   continues. `finding-update` on that session accepts `resolved_by`, naming
   the continuation and its attempts. Before, such a finding stayed a candidate

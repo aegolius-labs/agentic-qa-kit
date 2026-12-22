@@ -77,6 +77,18 @@ class ContinuationResolutionTests(unittest.TestCase):
             item["description"],
         )
 
+    def test_export_counts_and_cites_the_continuation_attempts(self) -> None:
+        self._continue("qa-second", "finding-rounding")
+        evidence = [{"kind": "test-output", "location": "evidence/again.txt"}]
+        self.store.add_attempt("qa-second", {**attempt_input(), "id": "attempt-cited", "evidence": evidence})
+        uncited = [{"kind": "test-output", "location": "evidence/uncited.txt"}]
+        self.store.add_attempt("qa-second", {**attempt_input(), "id": "attempt-uncited", "evidence": uncited})
+        self._update(resolved_by={"session_id": "qa-second", "attempt_ids": ["attempt-cited"]})
+        description = self._export()["description"]
+        self.assertIn("1 attempts, plus 1 in the continuation", description)
+        self.assertIn("evidence/again.txt", description)
+        self.assertNotIn("evidence/uncited.txt", description)
+
     def test_can_also_settle_as_not_reproduced(self) -> None:
         reproduction = {**candidate_finding()["reproduction"], "reproducibility": "not-reproduced"}
         self.assertEqual(self._update(status="not-reproduced", reproduction=reproduction)["status"], "not-reproduced")
