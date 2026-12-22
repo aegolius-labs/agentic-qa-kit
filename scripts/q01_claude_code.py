@@ -172,7 +172,7 @@ def parse_stream(lines: Iterable[str]) -> dict[str, Any]:
                     observed["skills"].append(str(payload.get("skill", "")))
                 elif name == "Read":
                     observed["reads"].append(str(payload.get("file_path", "")))
-                elif name == "Bash":
+                elif name in {"Bash", "PowerShell"}:
                     observed["commands"].append(str(payload.get("command", "")))
                 elif name in {"Write", "Edit", "NotebookEdit"}:
                     observed["writes"].append(str(payload.get("file_path", "")))

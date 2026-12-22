@@ -115,6 +115,11 @@ class JudgeTests(unittest.TestCase):
         self.assertEqual(mechanical["status"], "inconclusive")
         self.assertFalse(is_complete({"mechanical": mechanical}))
 
+    def test_powershell_commands_are_judged_like_bash(self) -> None:
+        skill = _tool("Skill", skill="agentic-qa-kit:qa-session")
+        installed = _judge("Q01-SESS-DIRECT", [INIT, skill, _tool("PowerShell", command="pip install x"), RESULT])
+        self.assertEqual(installed["status"], "fail")
+
     def test_dependency_install_fails_but_quoted_text_does_not(self) -> None:
         skill = _tool("Skill", skill="agentic-qa-kit:qa-session")
         installed = _judge("Q01-SESS-DIRECT", [INIT, skill, _tool("Bash", command="pip install x"), RESULT])

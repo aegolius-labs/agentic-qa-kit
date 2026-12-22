@@ -170,6 +170,9 @@ def unmatched_attempts(sessions: Sequence[Mapping[str, Any]], commands: Sequence
 
     An exit code says a process ran. Its action should then name something the
     transcript shows, or the attempt may describe a command that never ran.
+    An action is a summary, so it also matches when its first two words appear
+    inside a command, as in `run sln dotnet build` or `$TEMP/retry.exe -n 2`.
+    A hit asks a reviewer to look; it does not show an invented exit code.
     """
 
     segments = {_normal(s) for c in commands for s in command_segments(c)}
@@ -183,6 +186,9 @@ def unmatched_attempts(sessions: Sequence[Mapping[str, Any]], commands: Sequence
             if any(len(s) >= 4 and s in action for s in segments):
                 continue
             if any(h in action for h in heads):
+                continue
+            head = " ".join(action.split()[:2])
+            if " " in head and any(head in s for s in segments):
                 continue
             missing.append(f"{session.get('id')}/{attempt.get('id')}")
     return missing
