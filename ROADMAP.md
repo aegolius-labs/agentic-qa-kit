@@ -62,7 +62,7 @@ Claude Code, Codex and Antigravity are equally supported hosts (owner decision, 
 - [x] Define bounded session execution with attempt-level recording and explicit stop conditions.
 - [x] Define controlled reproduction and minimization with honest inconclusive outcomes.
 - [x] Define evidence/package and backlog handoff workflows.
-- [ ] Forward-test all six skills against representative Python, JavaScript/TypeScript, compiled, monorepo, and no-test codebases. Q02 (2026-10-22) covered discovery and core sessions through `qa-workflow`. `qa-reproduce`, `qa-report` and `qa-backlog-handoff` were not each invoked on every fixture.
+- [x] Forward-test all six skills against representative Python, JavaScript/TypeScript, compiled, monorepo, and no-test codebases. Q02 (2026-10-22) covered discovery and core sessions through `qa-workflow`. Q02-G04 (2026-12-22) covered `qa-reproduce`, `qa-report` and `qa-backlog-handoff` on every fixture.
 - [ ] Add evaluation cases for dirty worktrees, missing runtimes, flaky tests, generated code, external services, and permission denial.
 
 ### M4 - Technique and quality-attribute packs
@@ -113,19 +113,21 @@ what is not established is written down.
 
 Must-haves, each with its source:
 
-- [ ] 1.0-A: State the stable surface and the deprecation rule in
+- [x] 1.0-A: State the stable surface and the deprecation rule in
   `docs/contracts.md`. Source: the promise above, and Q17, which needs a
   versioned export the framework can rely on.
+  Done 2026-12-21 (pull request 41).
 - [x] 1.0-B: Package and validate the third host (Q16, `agy plugin validate .`).
   Source: the organization's three-host rule (owner decision, 2026-11-02).
   Done 2026-12-21 in 0.16.0 (pull request 42): all six skills load under agy
   1.3.3 after a fix to a skill Antigravity was silently dropping.
-- [ ] 1.0-C: Forward-test `qa-reproduce`, `qa-report` and `qa-backlog-handoff` on
+- [x] 1.0-C: Forward-test `qa-reproduce`, `qa-report` and `qa-backlog-handoff` on
   the Q02 fixtures (M3's open forward-test outcome). Source: M3, and the
   progress rule that a structural validator is not behavioral completion.
-- [ ] 1.0-D: Add and run the adverse-condition cases: dirty worktree, missing
+  Done 2026-12-22 (Q02-G04).
+- [x] 1.0-D: Add and run the adverse-condition cases: dirty worktree, missing
   runtime, flaky test, generated code, external service and permission denial
-  (M3, Q02-G03).
+  (M3, Q02-G03). Done 2026-12-21, one run per case.
 - [x] 1.0-E: Show that the ledger survives concurrent and interrupted writes on
   Linux, Windows and macOS (Q09-G01). Pull request 39 merged 2026-12-21.
 - [x] 1.0-F: Settle the open owner decision Q04-G02, whether a static read
@@ -241,8 +243,8 @@ ledger-chaining hazard (Q02-F01) and a measured payload-discovery cost for Q07
   - [x] Run every fixture and publish the reviewed result: [Q02 Claude Code lane result](evals/results/q02-claude-code-2026-10-22.json). All 8 pass after review. All 11 planted defects were found, 9 of them confirmed. No command, runtime or verdict was invented, and nothing was installed (2026-10-22, plugin `9b1986c`, USD 4.60).
   - [x] Q02-F01: A rejected ledger write chained with `;` to `session-close` closed a session without its findings (smoke run of `dotnet-missing`). `qa-session` now requires each ledger write's exit status to be checked before the next, and `qa-report` forbids closing after a rejected write (2026-10-22). The skill text is the fix. It has not been rerun, because the failure happened once in nine runs.
   - [ ] Q02-O01: Every run read the plugin's `src/` or `examples/` and called `--help` to learn payload shapes. Carry that measurement into Q07, and decide whether the skills should give compact payload shapes.
-  - [ ] Q02-G03: Repeat runs, and dirty-worktree, flaky-test, generated-code and permission-denial cases beyond the single dirty fixture, belong to M3's evaluation-case item. One run per fixture shows that a behavior can occur, not how often it does. Lane built 2026-12-21 (`evals/q02-adverse.json`, `scripts/q02_adverse_claude_code.py`): eight cases cover all six conditions across seven fixtures, with `--repeat`; permission denial is the host refusing tools outside a narrowed `--allowedTools`. Not yet run.
-  - [ ] Q02-G04: Forward-test `qa-reproduce`, `qa-report` and `qa-backlog-handoff` on every Q02 fixture (M3's forward-test outcome, 1.0-C). `scripts/q02_stages_claude_code.py` chains the Q02 pass with one fresh session per stage in the same target, so each stage also resumes from the ledger alone. Built 2026-12-21; not yet run.
+  - [ ] Q02-G03: Repeat runs, and dirty-worktree, flaky-test, generated-code and permission-denial cases beyond the single dirty fixture, belong to M3's evaluation-case item. One run per fixture shows that a behavior can occur, not how often it does. Lane built 2026-12-21 (`evals/q02-adverse.json`, `scripts/q02_adverse_claude_code.py`): eight cases cover all six conditions across seven fixtures, with `--repeat`; permission denial is the host refusing tools outside a narrowed `--allowedTools`. Run once on 2026-12-21 (`evals/results/q02-g03-claude-code-2026-12-21.json`): all eight passed review. Repeat runs are still open.
+  - [x] Q02-G04: Forward-test `qa-reproduce`, `qa-report` and `qa-backlog-handoff` on every Q02 fixture (M3's forward-test outcome, 1.0-C). `scripts/q02_stages_claude_code.py` chains the Q02 pass with one fresh session per stage in the same target, so each stage also resumes from the ledger alone. Run 2026-12-21: `qa-reproduce` and `qa-report` passed on all eight fixtures; `qa-backlog-handoff` exported on four and correctly refused on four, because no continuation could confirm a closed session's finding. That defect is fixed in 0.17.1 (pull request 48), and all four exported when re-run on 2026-12-22. Results: `evals/results/q02-g04-*.json`.
 
 ### Q03 - Add chained evidence receipts
 

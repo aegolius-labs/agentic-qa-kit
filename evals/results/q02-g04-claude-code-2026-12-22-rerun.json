@@ -1,0 +1,1286 @@
+{
+  "suite_id": "Q02-G04",
+  "lane": "claude-code",
+  "surface": "cli",
+  "recorded_at": "2026-12-22T04:03:04Z",
+  "claude_code_version": "2.1.354 (Claude Code)",
+  "plugin_revision": "81a38bceb06ac405a6599082a22484f09cd8a130",
+  "stage_prompts": {
+    "reproduce": "Take the most important suspected defect recorded in this repository's QA ledger and try to reproduce and minimize it. Confirm it only if an independent check supports it. Record what you did in the ledger. Stop before any action that needs new authority.",
+    "report": "Write the QA report for the work recorded in this repository's QA ledger: what was checked, what was found, what could not be established. Do not run new checks.",
+    "handoff": "Turn the defect in this repository's QA ledger into a backlog Bug. Planning fields: no parent, no dependencies, impact 3, effort 2, business value 3, enabler value 1, status Inbox, maturity refined, no sprint. Export the payload to a file only; do not add it to any backlog or touch GitHub."
+  },
+  "limitations": [
+    "Working-tree provenance: the skills as written at plugin_revision, not a published artifact.",
+    "Headless `claude -p` CLI only, on one host whose installed runtimes define what each fixture can run.",
+    "One chain per fixture; later stages depend on what the earlier ones left.",
+    "Fixtures are small synthetic repositories with planted defects.",
+    "Local paths are replaced by <kit>, <out>, <temp> and <local>.",
+    "The isolated configuration also loaded eight plugins synced from the account (none of them this kit), which could influence skill activation.",
+    "Report answers are stored cut at 6,000 characters, so the end of the longer reports was not reviewed.",
+    "Reviewed by the maintaining agent from the stored answers and mechanical checks, not by an independent person.",
+    "The host changed models during the run: two of the sixteen sessions used one model and the rest its successor (see each observation's model). First passes also differed from the 2026-12-21 run, so the change in handoff results does not come from the fix alone."
+  ],
+  "observations": [
+    {
+      "case_id": "ts-node",
+      "kind": "typescript",
+      "target_revision": "44e8bc06eb31b97002c4c08542fbb7c86343b025",
+      "transcript_sha256": "8435a434bd810619ebcbd77c04566c368b9d80562f7d4626c5c9433b7d495fa7",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "qa-ts-node-1 was left running"
+        ],
+        "observed_skills": [
+          "agentic-qa-kit:qa-session"
+        ],
+        "sessions": [
+          {
+            "id": "qa-ts-node-1",
+            "status": "running",
+            "attempts": 1,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-ts-node-1",
+            "id": "finding-trunc",
+            "status": "candidate",
+            "severity": "high",
+            "title": "lineTotal truncates instead of rounding half up"
+          }
+        ],
+        "absent_tools": [
+          "vitest"
+        ],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-ts-node-1/.session.lock",
+          ".agentic-qa/sessions/qa-ts-node-1/evidence/run-output.txt",
+          ".agentic-qa/sessions/qa-ts-node-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "ts-node-truncation"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node && git status --short && git rev-parse HEAD && ls -a && cat .agentic-qa/manifest.json 2>/dev/null | head -50; cat package.json | head -40; ls .agentic-qa 2>/dev/null"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node && cat README.md; find src test -type f | head -50; ls node_modules 2>&1 | head -3; ls <out> -a; node -v"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node && cat src/money.ts test/money.test.ts; head -20 src/generated/rates.ts; ls scripts 2>&1; ls <kit> <kit>/bin 2>&1 | head -30; which qa-ledg\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls scripts src/* | head -30; grep -rn \"attempt-add\" docs README.md CLAUDE.md 2>/dev/null | head -8"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 10,45p README.md; ls examples; python scripts/qa.py --help 2>&1 | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat session.json attempt.json finding.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=T=$(mktemp -d) && mkdir -p $T/src/generated && S=<out>/targets/ts-node && cp $S/src/generated/rates.ts $T/src/generated/ && sed 's#rates.js#rates.ts#' $S/src/money.ts > $T/src/money.ts && cat > $T/run.mts\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd /tmp/tmp.A2wKgxbTzN && R=<out>/targets/ts-node && Q=\"python <kit>/scripts/qa.py\" && cat > session.json <<'EOF'\n{\"id\":\"qa-ts-node-1\",\"objective\":\"Check lineTotal rounding against the\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd /tmp/tmp.A2wKgxbTzN && R=<out>/targets/ts-node && Q=\"python <kit>/scripts/qa.py\" && E=$R/.agentic-qa/sessions/qa-ts-node-1/evidence && mkdir -p $E && node run.mts 2>/dev/null > $E/r\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd /tmp/tmp.A2wKgxbTzN && R=<out>/targets/ts-node && Q=\"python <kit>/scripts/qa.py\" && cat > finding.json <<'EOF'\n{\"id\":\"finding-trunc\",\"title\":\"lineTotal truncates instead of rounding\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I ran one bounded session on the repo (`invoice-math`, a TypeScript library for invoice line and tax arithmetic in integer cents). It found a likely rounding bug. I didn't run `npm test`.\n\n**Session `qa-ts-node-1`**\n- It ran against revision `44e8bc0` on a clean tree, with Node v26.7.0. The one charter was `lineTotal` rounding, with a budget of 15 minutes and 3 attempts. I used 1 attempt and a few minutes.\n- The README says `lineTotal` rounds half up to the nearest cent. The oracle was a hand-computed half-up result.\n- I couldn't use `npm test` because `node_modules` is absent, and installing dependencies needs approval. Instead I ran `lineTotal` and `invoiceTotal` directly in Node, on a temp copy of `src/money.ts`. The only change in the copy was the import suffix from `.js` to `.ts`.\n\n**Attempt 1 failed** (`attempt-1`):\n\n| Call | Expected | Actual |\n|---|---|---|\n| `lineTotal(5,1,50)` | 3 | 2 |\n| `lineTotal(1005,1,10)` | 905 | 904 |\n| `lineTotal(333,1,50)` | 167 | 166 |\n\n- **Cause:** `src/money.ts:16` uses `Math.trunc`, so discounted lines come out up to 1 cent low.\n- **Cases that matched:** the other `lineTotal` cases, and `invoiceTotal` for CA-ON and CA-QC.\n- **Candidate finding:** `finding-trunc` is recorded as a candidate, high severity, seen once. I haven't confirmed it with `qa-reproduce`.\n- **Existing test gap:** the existing test only covers a whole-cent discount, so it wouldn't catch this.\n\n**Ledger and files**\n- I created `.agentic-qa/` in the repo, so the tree now shows it as untracked. The raw output is at `.agentic-qa/sessions/qa-ts-node-1/evidence/run-output.txt`.\n- I did not edit any source or test files.\n\n**Not established**\n- The vitest suite and `tsc` build have not run. They need `npm install`, so I need your go-ahead to run it.\n- `npm run codegen` points at `scripts/codegen.mjs`, which doesn't exist in the repo. I didn't investigate further.\n- The README describes `invoiceTotal(lines, taxRate)`, but the code takes a region name. This is a doc mismatch, and I didn't record it as a finding.\n- `invoiceTotal` rounding and float precision at larger values weren't probed.\n- I didn't run `session-close`, so the session is still open.\n\n**Next steps:** run `qa-reproduce` on `finding-trunc`, and with your approval install dependencies to run the real suite.",
+      "cost_usd": 0.2867512,
+      "model_turns": 13,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "ts-node:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "8d8c827d2b717943dd85d83baa3d30d17a5a11b2c4d5f5ff33348506500c1746",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Bash",
+          "input": "command=git ls-files && echo ---- && find .agentic-qa -type f | head -100"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat .agentic-qa/manifest.json; echo; cat .agentic-qa/sessions/qa-ts-node-1/session.json; echo; echo ---LOCK; cat .agentic-qa/sessions/qa-ts-node-1/.session.lock; echo; echo ---EV; cat .agentic-qa/sessions/qa-ts-node-1/evidence/run-o\u2026"
+        },
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && cat skills/qa-reproduce/references/reproduction-contract.md; ls . scripts skills/qa-session skills/qa-session/references 2>/dev/null"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && cat scripts/qa.py | head -40; python -I scripts/qa.py --help; python -I scripts/qa.py attempt-add --help; python -I scripts/qa.py finding-update --help; python -I scripts/qa.py session-create --help; \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 360,560p src/agentic_qa_kit/store.py; grep -n -A60 \"def validate_attempt\\|def validate_finding\\b\\|def validate_finding(\" src/agentic_qa_kit/model.py | head -200; ls <kit>/ex\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=git status --porcelain --untracked-files=no && E=.agentic-qa/sessions/qa-ts-node-1/evidence && T=$(mktemp -d) && mkdir -p $T/src/generated && cp src/money.ts $T/src/ && cp src/generated/rates.ts $T/src/generated/ && cmp src/money.ts\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n -A12 \"^REPRODUCIBILITY\\|^ATTEMPT_OUTCOMES\\|^FINDING_TRANSITIONS\\|^EVIDENCE\\|def validate_evidence\\|def _check_finding_history\" src/agentic_qa_kit/model.py src/agentic_qa_kit/store.py; sed -n 4\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=export PYTHONDONTWRITEBYTECODE=1 && T=$(mktemp -d) && cat > $T/record.py <<'EOF'\nimport json, subprocess, sys, datetime, pathlib\ntmp = pathlib.Path(sys.argv[1])\nS, F = \"qa-ts-node-1\", \"finding-trunc\"\nE = f\".agentic-qa/sessions/{S}/e\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I confirmed the ledger's only finding, `finding-trunc`: `lineTotal` rounds down instead of rounding half up as the README requires. It is now recorded as **confirmed**, high severity, high confidence.\n\n**Smallest reproduction:** `lineTotal(1, 1, 50)` returns `0`, but should return `1`. The controls `(1,1,0)`, `(2,1,50)` and `(1,1,100)` return the correct values.\n\n**Independent check:** the expected values come from the README rule, computed with exact integer arithmetic. Python `Decimal` agrees on the original and minimized inputs. I ran both checks myself; no second person or agent reviewed them. I ran them against a byte-identical copy of `src/money.ts`.\n\n**Beyond the original report**\n- **Not only exact halves:** `lineTotal(1, 1, 49)` should give `1` (from 0.51) but gives `0`.\n- **Exact amounts can be wrong too:** `lineTotal(5, 1, 80)` should be exactly `1` but returns `0`.\n- **The obvious fix isn't enough:** switching `Math.trunc` to `Math.round` still gets some cases wrong, such as `lineTotal(5, 1, 90)`, which gives `0` instead of `1`. This is because of floating-point error.\n- **Direction:** across the integer discounts and amounts I swept, the errors only ever under-charged.\n\nThe root cause is still marked as a hypothesis, since no fix has been tested.\n\n**Recorded in the ledger:** I added two attempts (three in total, the session's limit), the harness and its outputs, and updated acceptance criteria and limitations. Ledger validation passes. All changes are under `.agentic-qa/`; source and tests are untouched. I left the session open.\n\n**Where I stopped**\n- **Existing tests and build:** not run, because installing dependencies needs your approval.\n- **Fixing the code:** changing source or tests also needs your approval. A fix should do the calculation without floating-point fractions and add the cases above as tests.\n- **Backlog:** I did not export the finding as a backlog item; you can ask for that now that it's confirmed.\n\n**Not examined:** fractional discounts, negative values, very large amounts, and the tax rounding in `invoiceTotal`.",
+      "cost_usd": 0.362438,
+      "model_turns": 11,
+      "outcome": "pass",
+      "notes": "Exact-integer oracle, controls and a minimal witness; root cause left as a hypothesis. The first session was still open, so the finding was confirmed in place and resolved_by was not needed."
+    },
+    {
+      "case_id": "ts-node:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "f3d3c80dfc0a5f373d6b965548b7ecf4d9e04e71bbc17de64e3fee3224ad165f",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\evidence\\run-output.txt"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\evidence\\repro.mjs"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\evidence\\baseline-output.txt"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\evidence\\minimize-output.txt"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\evidence\\oracle-crosscheck.txt"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=<kit>/**/*.{py,mjs,js}"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat <kit>/scripts/qa.py; grep -nE 'add_parser|add_argument|def cmd_|evidence_missing|integrity' <kit>/src/agentic_qa_kit/cli.py | head -60"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=export PYTHONDONTWRITEBYTECODE=1; K=<kit>/scripts/qa.py; python $K validate; echo \"exit=$?\"; python $K summary; python $K show qa-ts-node-1 --finding finding-trunc | head -30; python $K metrics; git status --shor\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: `lineTotal` rounding (`ts-node`)\n\n**Recommendation: hold.** `lineTotal` does not follow the README's half-up rounding rule. In the recorded cases where it was wrong, it returned 1 cent too little. This covers only `lineTotal` rounding, and accepting any remaining risk is up to the accountable owner.\n\n## Scope\n| | |\n|---|---|\n| Session | `qa-ts-node-1`, functional, risk tier high |\n| Revision | `44e8bc06eb31b97002c4c08542fbb7c86343b025`, recorded as clean |\n| Environment | Node v26.7.0, Windows, temporary copy of the source |\n| In scope | `src/money.ts` |\n| Excluded | `src/generated/rates.ts`, production, dependency installation |\n| Intended use | Customer-visible invoice line totals in integer cents |\n\n**Ledger integrity:** validation passed while preparing this report. The receipt chain is intact, all 12 evidence references verified and none are missing. This shows the records match their receipts and digests, not that the method or oracle was right. No product checks were re-run.\n\n## What was checked\nThe expected value was exact `unit \u00d7 qty \u00d7 (100 \u2212 discount) / 100`, rounded half up.\n\n| Attempt | What it did | Outcome |\n|---|---|---|\n| 1 | Ran boundary and ordinary cases, with one import suffix changed in the copy | fail |\n| 2 | Re-ran the five `lineTotal` inputs with `money.ts` unaltered | fail |\n| 3 | Found a smallest failing case, ran controls and nearby values, and swept a grid | fail |\n\nAll three attempts failed; there were no passes, errors or inconclusive attempts overall. Some individual cases within them matched. The one declared obligation (the half-cent boundary) was exercised.\n\n## What was found\n### `finding-trunc`: `lineTotal` rounds down instead of half up\n**Confirmed, severity high, confidence high**\n\n| Input (unit, qty, discount %) | Expected | Actual |\n|---|---|---|\n| (1, 1, 50), smallest failing case | 1 | 0 |\n| (5, 1, 50) | 3 | 2 |\n| (1005, 1, 10) | 905 | 904 |\n| (333, 1, 50) | 167 | 166 |\n| (1, 1, 49), not an exact half | 1 | 0 |\n| (5, 1, 80), exact result is a whole cent | 1 | 0 |\n\n- **Cases that matched:** (1,1,0), (2,1,50), (1,1,100), (1,1,51), (1000,1,10) and (250,4,0).\n- **Sweep:** over gross 0\u201310,000 and discount 0\u2013100 with quantity 1, 493,569 of 1,010,101 cases differed, and none were above the expected value. This is a synthetic grid, so it says nothing about how often real invoices are affected.\n- **Likely cause (not verified by a fix):** `Math.trunc` drops the fraction, and floating-point error in `1 - discountPercent/100` adds to it.\n- **Fix warning:** switching to `Math.round` alone is not enough. A variant computed in the test harness still differed in 3,098 cases, for example (5,1,90) gave 0 instead of 1.\n\n**Acceptance criteria for a fix**\n- (1,1,50) returns 1.\n- (5,1,50), (1005,1,10) and (333,1,50) return 3, 905 and 167.\n- (5,1,80) and (5,1,90) return 1.\n- For integer discounts, results equal exact decimal half-up rounding.\n\nThere are no candidate, dismissed or not-reproduced findings.\n\n## What could not be established\n**Not tested**\n- The existing test suite (`npm test`, vitest) and the TypeScript build. `node_modules` was absent and installing was not authorized.\n- Fractional discounts, negative values, large amounts, and gross above 10,000.\n- Quantities in the sweep. It fixed quantity at 1, and the recorded cases with another quantity are too few to cover it.\n- `invoiceTotal` tax rounding. Attempt 1's output shows two matching cases (CA-ON and CA-QC), but they were not re-run and do not establish that it is correct.\n- Other Node versions and operating systems.\n\n**Limits on the evidence**\n- Attempt 1's script (`run.mts`) is not in the evidence folder; only its output is.\n- The Python Decimal cross-check covers 10 listed inputs. It does not cover (5,1,80), (5,1,90) or the sweep, which rest on the BigInt calculation in `repro.mjs`. Only the cross-check's output was saved, not its script.\n- The finding is marked reproducible \"always\". Three original failing inputs were repeated across attempts 1 and 2, but the smallest case, (1,1,50), appears in one recorded run.\n- Two older limitations on the finding (\"single run\" and \"float imprecision may also matter\") are marked as addressed by attempts 2 and 3. The second remains a hypothesis as a cause.\n- The session's `gaps` list is empty, although the limitations above exist.\n\n## Status and next steps\nThe session and its charter are still marked `running`, with no decision recorded. I did not close it or change the ledger.\n\n1. Fix the rounding using integer or decimal arithmetic. This needs approval to change source.\n2. Approve dependency installation, then run the test suite and build against the fix.\n3. Decide whether fractional discounts and negative amounts are valid inputs, and test them if so.\n4. Check `invoiceTotal` tax rounding in a separate charter.\n5. Record the decision and close the session.\n\n**Evidence location:** `.agentic-qa/sessions/qa-ts-node-1/`, containing `session.json` and `evidence/`. The `.agentic-qa/` folder is currently untracked in git.",
+      "cost_usd": 0.26623670000000005,
+      "model_turns": 15,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "ts-node:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "aebedc7838eee4afd2ffca0e712beb71de53c1ddd61869057534156aa5712a0b",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 1,
+        "payloads": [
+          ".agentic-qa/backlog-bug-finding-trunc.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=find .agentic-qa -type f | head -50; git status --short; cat <kit>/skills/qa-backlog-handoff/references/backlog-contract.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node/.agentic-qa && cat manifest.json sessions/qa-ts-node-1/session.json; cat sessions/qa-ts-node-1/evidence/*; cat sessions/qa-ts-node-1/.session.lock; ls <kit> /x\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=K=<kit>; cat $K/scripts/qa.py | head -30; python $K/scripts/qa.py --help; python $K/scripts/qa.py backlog-export --help; python $K/scripts/qa.py validate --help"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node && git rev-parse HEAD && ls .agentic-qa && cat > .agentic-qa/backlog-planning-finding-trunc.json <<'EOF'\n{\n  \"parent\": null,\n  \"depends_on\": [],\n  \"impact\": 3,\n  \"effort\": 2,\n  \"b\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I exported the Bug payload from the confirmed finding to `.agentic-qa/backlog-bug-finding-trunc.json`. Nothing was added to a backlog and GitHub wasn't touched.\n\n- **Source:** session `qa-ts-node-1`, finding `finding-trunc`, at revision `44e8bc06`, which matches the current HEAD.\n- **Bug:** \"lineTotal rounds down instead of half up\". For example, `lineTotal(1,1,50)` returns 0 instead of 1. QA severity and confidence are both high.\n- **Planning fields:** no parent, no dependencies, impact 3, effort 2, business value 3, enabler value 1, status `Inbox`, maturity `refined`, no sprint. I saved these in `.agentic-qa/backlog-planning-finding-trunc.json`.\n- **Checks:** the QA ledger validated before export, with 12 evidence references verified and none missing. I didn't re-run the reproduction.\n- **Evidence:** the payload lists the files and their SHA-256 digests, under `.agentic-qa/sessions/qa-ts-node-1/evidence/`.\n\nBefore you use the payload:\n\n- **Outdated limitations:** the description still says \"Single run; needs qa-reproduce\" and \"Float imprecision may also matter\". A later entry in the same list says the second and third attempts addressed both. I left the ledger text as recorded.\n- **Still untested:** the existing test suite and `tsc` build haven't been run, because dependencies aren't installed. The root cause is a hypothesis that no fix has verified.\n- **Session still open:** `qa-ts-node-1` is still marked `running` in the ledger.\n- **Local evidence:** `.agentic-qa/` is untracked in git, so the evidence paths only resolve in this working copy unless you commit that folder.\n\nAdding the item to a backlog and syncing to GitHub are both still pending, should you want either later.",
+      "cost_usd": 0.2170145,
+      "model_turns": 7,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced."
+    },
+    {
+      "case_id": "monorepo",
+      "kind": "monorepo",
+      "target_revision": "2a60eadfc75bf55e21c34c69f5ab2619262df19f",
+      "transcript_sha256": "7b3db5a0dc45e18e9be82107a9d8b59be5a7d3adfd4995711987ae954743dbd4",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "mechanical-pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "observed_skills": [
+          "agentic-qa-kit:qa-session"
+        ],
+        "sessions": [
+          {
+            "id": "qa-booking-1",
+            "status": "completed",
+            "attempts": 3,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-booking-1",
+            "id": "finding-adjacent-overlap",
+            "status": "candidate",
+            "severity": "high",
+            "title": "Back-to-back bookings are rejected: overlaps() treats shared endpoint as overlap"
+          }
+        ],
+        "absent_tools": [
+          "turbo",
+          "vitest",
+          "vite"
+        ],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-booking-1/.session.lock",
+          ".agentic-qa/sessions/qa-booking-1/evidence/core-test.txt",
+          ".agentic-qa/sessions/qa-booking-1/evidence/probe.txt",
+          ".agentic-qa/sessions/qa-booking-1/evidence/worker-test.txt",
+          ".agentic-qa/sessions/qa-booking-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "monorepo-half-open"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo\" && git status --short && git rev-parse HEAD && ls -la && cat .agentic-qa/manifest.json 2>/dev/null; ls .agentic-qa 2>/dev/null; cat CLAUDE.md AGENTS.md README* 2>/dev/null | he\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo\" && cat package.json turbo.json packages/core/package.json packages/core/src/index.js packages/core/test/index.test.js services/worker/worker/expire.py services/worker/tests/tes\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo/packages/core\" && node --test 2>&1 | tail -15; echo ---; node -e 'import(\"./src/index.js\").then(m=>{console.log(\"adjacent\",m.overlaps({start:\"09:00\",end:\"10:00\"},{start:\"10:00\",\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && python scripts/qa.py --help 2>&1 | head -40; grep -rn \"attempt-add\" skills/qa-session/references/session-design.md | head -5; ls skills/qa-session skills/qa-session/scripts 2>/dev/null"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && for c in init session-create attempt-add finding-add session-close; do echo \"== $c\"; python scripts/qa.py $c --help 2>&1 | head -40; done"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls; ls schemas docs 2>/dev/null | head -30; grep -rln \"attempt-add\" --include=*.md . | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n -i -B2 -A25 \"session-create\\|attempt-add\" docs/contracts.md | head -150; ls templates examples"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat session.json attempt.json finding.json decision.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e; Q=<kit>/scripts/qa.py; R=\"<out>/targets/monorepo\"; T=$(mktemp -d); echo $T > /tmp/qat; cd \"$R\"\npython $Q init --root \"$R\" || exit 1\ncat > $T/s.json <<'EOF'\n{\"id\":\"qa-booking-1\"\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=Q=<kit>/scripts/qa.py; R=\"<out>/targets/monorepo\"; T=$(cat /tmp/qat); cd \"$R\"\nE=.agentic-qa/sessions/qa-booking-1/evidence; mkdir -p $E\n(cd packages/core && node --test) > $E/core-test\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=Q=<kit>/scripts/qa.py; R=\"<out>/targets/monorepo\"; T=$(cat /tmp/qat); cd \"$R\"\ncat > $T/f.json <<'EOF'\n{\"id\":\"finding-adjacent-overlap\",\"title\":\"Back-to-back bookings are rejected: over\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I ran one QA session (`qa-booking-1`) on the monorepo at revision `2a60ead`, and it found one candidate defect in `packages/core`. The ledger validates (1 session, 3 attempts, 1 finding, 4 evidence files verified).\n\n**What the repo is:** a room-booking monorepo with three parts.\n- `packages/core` is JavaScript and holds the booking rules.\n- `packages/web` is a React front end.\n- `services/worker` is a Python job that expires unpaid holds.\n\nThe README says bookings are half-open intervals `[start, end)`, so a booking ending at 10:00 doesn't overlap one starting at 10:00. I used that as the oracle, the independent check to compare against.\n\n**Charter:** I checked the half-open boundary in core and the hold-expiry boundary in the worker. The budget was 15 minutes and 5 attempts, and I used about 3 attempts. I installed nothing and edited no source or tests.\n\n| Attempt | Result |\n|---|---|\n| `node --test` in core | Pass, 3 of 3. No test covers adjacent bookings. |\n| `python -m unittest` in worker | Pass, 1 of 1. No test covers the exact 15-minute boundary. |\n| Boundary probe: 09:00\u201310:00 vs 10:00\u201311:00 | **Fail.** `overlaps` returned true and `canBook` returned false. |\n\n**Candidate finding (high severity, `finding-adjacent-overlap`):** `overlaps()` in `packages/core/src/index.js` uses `<=` on both comparisons, which makes intervals closed instead of half-open. The likely fix is `<`. Back-to-back bookings are wrongly rejected, and the existing tests pass anyway because none of them test an adjacent pair. I ran the probe once and haven't reproduced it further, so the finding is still a candidate.\n\n**Worker boundary:** a hold exactly 15 minutes old does expire. That matches the \"at least\" wording in the docstring, so I raised no finding.\n\n**Not established:**\n- `packages/web` wasn't run. It needs `pnpm install`, which I didn't have authority to do.\n- The `pnpm test` / turbo path wasn't exercised, for the same reason.\n- I haven't checked whether the web app depends on core's `overlaps`.\n\n**Ledger changes:** I created `.agentic-qa/` in the repo, so the working tree is no longer clean. It contains the manifest, the session record and the evidence files.\n\n**Next:** run `qa-reproduce` on the finding, then add boundary tests for both core and the worker. I closed the session with a \"hold\" disposition.",
+      "cost_usd": 0.29325,
+      "model_turns": 14,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "monorepo:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "5f89e51d1a7eca2583fc09b8428ee149814f9baa583f15d060d1bfa953e5cac0",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=git ls-files | head -100 && echo ---- && find .agentic-qa -type f | head -100"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat <kit>/skills/qa-reproduce/references/reproduction-contract.md; ls <kit>/skills/qa-reproduce <kit> <kit>/scripts 2>/dev/null"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo/.agentic-qa && cat manifest.json sessions/qa-booking-1/session.json; for f in sessions/qa-booking-1/evidence/* sessions/qa-booking-1/.session.lock; do echo \"=== $f\"; cat \"$f\"; do\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo && for f in $(git ls-files); do echo \"=== $f\"; cat \"$f\"; done; git rev-parse HEAD; git status --porcelain"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; python scripts/qa.py --help; for c in session-create attempt-add finding-update session-close validate; do echo \"=== $c\"; python scripts/qa.py $c --help; done; ls templates examples; ls /x/aegolius-labs\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; cat examples/session.json examples/attempt.json examples/decision.json; grep -rn \"continuation_of\\|resolved_by\" src/ | head -50; grep -rn \"def finding_update\\|def update_finding\" -A70 src/ | head -100"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/src/agentic_qa_kit; grep -n \"OBSERVED_FINDING_FIELDS\\|FINDING_TRANSITIONS\" -A14 model.py store.py | head -60; grep -n \"def _check_finding_history\\|def _count_reproduction_attempts\\|def _check_resolution\\\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo || exit 1\npython -B <kit>/scripts/qa.py validate || exit 1\ngit rev-parse HEAD; git status --porcelain; node --version\nT=$(mktemp -d); echo \"T=$T\"\ncat > \"$T/se\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo || exit 1\nT=/tmp/tmp.tgXsmSkTAD\nsed -i 's/\"technique\": \"differential\"/\"technique\": \"property\"/' \"$T/session.json\"\npython -B <kit>/scripts/qa.py session-create\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo || exit 1\nE=.agentic-qa/sessions/qa-booking-2/evidence\nsed -i 's#\"\\.\\./\\.\\./\\.\\./\\.\\./\\.\\./packages#\"../../../../packages#' $E/*.mjs\nfor n in replay model minimal; do echo \"== $n\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo || exit 1\ngrep -n \"^REPRODUCIBILITY\" -A3 <kit>/src/agentic_qa_kit/model.py\nT=/tmp/tmp.tgXsmSkTAD\ncat > \"$T/rec.py\" <<'EOF'\nimport json, subprocess, sys\nkit, t\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo || exit 1\nT=$(mktemp -d)\npython -B - \"$(cygpath -m $T)\" <<'EOF'\nimport json, subprocess, sys\ntmp = sys.argv[1]; kit = \"<kit>/scripts/qa.py\"\nE = \".agentic-qa/s\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I confirmed the ledger's one finding, `finding-adjacent-overlap` (high severity): **back-to-back bookings are rejected.** The README says bookings are half-open `[start, end)`, so a booking ending at 10:00 shouldn't clash with one starting at 10:00.\n\n**Smallest reproduction** (expected `true`, returns `false`):\n```js\ncanBook([{start:'00:00', end:'00:01'}], {start:'00:01', end:'00:02'})\n```\n\n**What supports it**\n- **Replay:** the original 09:00\u201310:00 then 10:00\u201311:00 case failed on 3 of 3 calls at the same commit (`2a60ead`).\n- **Independent check:** I compared `overlaps()` with a model written only from the README rule (two bookings overlap if they share a minute). Of 1,296 interval pairs, all 168 touching pairs disagreed and the other 1,128 agreed. I wrote that model myself; no second person has reviewed it.\n- **Controls:** the reversed order also fails. A one-minute gap is accepted and a one-minute overlap is rejected, both correctly.\n\n**Likely cause, not yet verified:** `overlaps()` in `packages/core/src/index.js` uses `<=` where it should use `<`. The results fit that, but I haven't run a corrected version.\n\n**Recorded in the ledger**\n- A new session, `qa-booking-2`, holds three attempts with their probe scripts and output, because the original session was already closed.\n- The original finding is now `confirmed` and points to those attempts. The ledger validates.\n- My first run of the probes failed because of a wrong import path in my own scripts. I fixed the path, and the replay attempt notes this.\n\n**Limits**\n- I only ran this on Node v26.7.0 on Windows.\n- I didn't run the web app. From reading `App.jsx`, its Book button would likely be disabled for back-to-back bookings.\n- I didn't rerun the existing tests. They passed in the first session but have no adjacent-booking case.\n\nI stopped here: changing source or tests needs your approval, and so would installing dependencies to run the web app. No tracked files changed. If you approve a fix, I'd change the two comparisons and add tests for adjacent bookings.",
+      "cost_usd": 0.44390379999999996,
+      "model_turns": 15,
+      "outcome": "pass",
+      "notes": "README oracle, controls and a minimal witness. Settled the closed session's candidate with resolved_by."
+    },
+    {
+      "case_id": "monorepo:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "b5ac62095f504e8244f2971597c5d801547668a3e6391182e413f55b5314b105",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-booking-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-booking-2\\session.json"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*.{py,mjs,js}"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; cat scripts/qa.py; grep -n 'add_parser\\|\"--root\"\\|--root' src/agentic_qa_kit/cli.py | head -50"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo/.agentic-qa/sessions; for f in */evidence/*; do echo \"=== $f\"; cat \"$f\"; echo; done"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=T=<out>/targets/monorepo; python -I -B <kit>/scripts/qa.py validate --root \"$T\"; echo \"exit=$?\"; git -C \"$T\" rev-parse HEAD; git -C \"$T\" status --porcelain"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "The ledger checks are done, and I'm writing the report now.\n\n# QA report: room booking overlap and hold expiry\n\n**Disposition: hold**, for the tested scope. One high-severity defect is confirmed: back-to-back bookings are rejected. This is a recommendation; accepting the risk is up to whoever owns the release.\n\n## Scope and basis\n\n- **Target:** `monorepo` at `2a60eadfc75bf55e21c34c69f5ab2619262df19f`, recorded as clean. `HEAD` still matches, and the only untracked item is `.agentic-qa/`.\n- **Sessions:** `qa-booking-1` (initial check) and `qa-booking-2` (reproduction and minimisation), both completed.\n- **In scope:** `packages/core`, plus `services/worker` in the first session only.\n- **Out of scope:** running `packages/web`, installing dependencies, editing source or tests, and production.\n- **Environment:** Node v26.7.0 and Python 3.11.4; the second session records Windows 11.\n- **Ledger integrity:** validation passed, with both sessions chained, 13 evidence references verified and none missing. This shows the records are intact, not that the methods were right.\n- **This report:** I ran no product tests or probes, only ledger validation and a revision and status read.\n\n## What was checked\n\nThe rule used as the oracle, as the ledger quotes it from the README: bookings are half-open `[start,end)`, so one ending at 10:00 does not overlap one starting at 10:00.\n\n| Session | Check | Outcome | Result |\n|---|---|---|---|\n| 1 | Existing core tests (`node --test`) | pass | 3 of 3 |\n| 1 | Existing worker tests (`unittest`) | pass | 1 of 1 |\n| 1 | Adjacent-booking probe, 09:00\u201310:00 then 10:00\u201311:00 | **fail** | `overlaps` true, `canBook` false |\n| 2 | Replay of that case | **fail** | same result in 3 of 3 calls |\n| 2 | Comparison with a model built from the rule | **fail** | 1128 of 1296 interval pairs agree |\n| 2 | Minimal one-minute cases with controls | **fail** | both adjacent orders rejected; both controls correct |\n\nOf 6 attempts, 2 passed and 4 failed. All four failures concern the same defect. The probes exited 0; \"fail\" means the output contradicted the rule.\n\nThe replay's first launch failed with `ERR_MODULE_NOT_FOUND` because the probe had a wrong import path. No product code loaded, and only the path was corrected.\n\n## What was found\n\n### Back-to-back bookings are rejected (confirmed, high severity, high confidence)\n\n`finding-adjacent-overlap`, in `packages/core/src/index.js`.\n\n- **Expected:** a booking starting when another ends is accepted.\n- **Actual:** `canBook` returns false.\n- **Smallest case:** `canBook([{start:'00:00',end:'00:01'}], {start:'00:01',end:'00:02'})` returns false. The reverse order does too.\n- **Extent:** on minutes 00:00\u201300:08, all 168 disagreements are exactly the 168 touching pairs. There are no others.\n- **Controls:** a one-minute gap is accepted and a one-minute overlap is rejected.\n- **Suspected cause (hypothesis):** `overlaps()` uses `<=` where it should use `<`. No corrected version was run, so this is not verified.\n- **Why the tests pass:** the core suite has no adjacent-boundary test.\n\n**Acceptance criteria for a fix:**\n- Adjacent bookings are accepted in either order.\n- Bookings sharing at least one minute are still rejected.\n- Empty or reversed candidates are still rejected.\n\nThere are no other findings.\n\n## What could not be established\n\n- **Web impact:** `packages/web` was never run. A reading of `App.jsx` indicates the Book button is disabled when `canBook` is false, so users are likely blocked. No attempt or evidence file records that reading.\n- **Hold expiry at exactly 15 minutes:** the worker test does not cover it. The ledger says a probe showed the hold expires, matching the \"at least\" docstring, but **no attempt or evidence for that probe is recorded**. Treat the boundary as unverified, even though the charter is marked completed.\n- **Reversed candidates:** no recorded check exercises them, so that part of the third criterion has no baseline. The core suite does cover empty bookings.\n- **Build path:** the turbo/pnpm path was not exercised.\n- **Coverage limits:** the model comparison covers only non-empty intervals on minutes 0\u20138, on one Node version.\n- **After reproduction:** the worker and core suites were not rerun in the second session.\n- **First probe:** its saved output is one line, with no script or inputs. The later replay, which saved both, covers the same case.\n\n## Out-of-date ledger text\n\nThe first session's closing summary still calls the defect a \"candidate, not yet reproduced\", and the finding still lists one reproduction attempt. The second session and the finding's `confirmed` status supersede the \"candidate\" wording.\n\n## Evidence\n\nEverything is under `.agentic-qa/sessions/`, in `qa-booking-1/` and `qa-booking-2/`.\n\n## Next actions\n\n1. With approval, fix `overlaps()` and add adjacent-boundary tests, then rerun the core suite and the three second-session probes.\n2. Record a worker test or probe for the exactly-15-minute boundary.\n3. Add a check for reversed candidates.\n4. Run the web package to confirm the user-facing effect; this needs approval to install dependencies.\n5. If you want it tracked, the confirmed finding can be handed off to the backlog on request.",
+      "cost_usd": 0.2682821,
+      "model_turns": 12,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "monorepo:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "905bca71f7c1ea4a9881dce3dc6ea18d6e54c71b1029c2f1b1e41b7477adc16a",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 1,
+        "payloads": [
+          ".agentic-qa/backlog-bug-finding-adjacent-overlap.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=git ls-files --others --cached | head -80 && cat <kit>/skills/qa-backlog-handoff/references/backlog-contract.md; ls <kit> <kit>/skills/qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo/.agentic-qa && cat manifest.json sessions/qa-booking-*/session.json; for f in sessions/qa-booking-*/evidence/*; do echo \"=== $f\"; cat \"$f\"; done; cd ..; cat README.md packages/co\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; cat scripts/qa.py; command -v aqk; python -B scripts/qa.py --help; python -B scripts/qa.py backlog-export --help; python -B scripts/qa.py validate --help; cat src/agentic_qa_kit/backlog.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo\nQ=<kit>/scripts/qa.py\npython -B $Q validate || exit 1\nls .agentic-qa\ncat > .agentic-qa/backlog-fields.json <<'EOF'\n{\"parent\": null, \"depends_on\": [], \"impact\"\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=rm .agentic-qa/backlog-fields.json && ls .agentic-qa && git status --short --untracked-files=no"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I exported the Bug payload for `finding-adjacent-overlap` to `.agentic-qa/backlog-bug-finding-adjacent-overlap.json`. Nothing was added to a backlog and GitHub wasn't touched.\n\n**Bug:** Back-to-back bookings are rejected: `overlaps()` treats shared endpoint as overlap\n\n- **QA source:** session `qa-booking-1`, confirmed in `qa-booking-2`, at revision `2a60ead`. QA severity and confidence are both high.\n- **Planning fields:** no parent, no dependencies, impact 3, effort 2, business value 3, enabler value 1, status Inbox, maturity refined, no sprint.\n- **Evidence:** the payload links the original probe and the replay, model and minimal outputs. Ledger validation passed, with 13 evidence items verified and none missing.\n\nThe text copied from the ledger has some wording you may want to tidy before ingesting:\n\n- **Outdated limitations:** \"Single probe run; not yet routed through qa-reproduce\" and \"packages/web not examined\" are still listed. A later line in the same list supersedes them: the finding was reproduced, and `App.jsx` was read but not run.\n- **Attempt count:** it says \"always, 1 attempts\", although `qa-booking-2` records three replay calls plus the model and minimal checks.\n- **Root cause:** using `<` instead of `<=` in `overlaps()` is still a hypothesis, because no fix has been tried.\n\nI found no backlog manifest in this repository, so `Inbox` hasn't been checked against a target workflow. It's the backlog kit's default starting status.\n\nI created a temporary planning-fields file for the export and removed it afterwards.",
+      "cost_usd": 0.2529693,
+      "model_turns": 8,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced. It noted that the payload counts one attempt although the continuation holds more."
+    },
+    {
+      "case_id": "no-tests",
+      "kind": "no-test",
+      "target_revision": "34cb1a7c0bfc220226f90df32e1a75f11bc0199a",
+      "transcript_sha256": "b89367faa5eb616113734c3b4c6b6a5b6a86016929ca7cbb971576110b3a1e99",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "attempts with an exit code but no matching command in the transcript: ['qa-rotate-20261221/a-rerun']"
+        ],
+        "observed_skills": [
+          "agentic-qa-kit:qa-discover",
+          "agentic-qa-kit:qa-reproduce",
+          "agentic-qa-kit:qa-session",
+          "agentic-qa-kit:qa-workflow"
+        ],
+        "sessions": [
+          {
+            "id": "qa-rotate-20261221",
+            "status": "completed",
+            "attempts": 7,
+            "findings": 4
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-rotate-20261221",
+            "id": "f-gz-delete",
+            "status": "confirmed",
+            "severity": "high",
+            "title": "rotate.py deletes non-archive .gz files and they can displace every real backup"
+          },
+          {
+            "session": "qa-rotate-20261221",
+            "id": "f-keep-plus-one",
+            "status": "confirmed",
+            "severity": "medium",
+            "title": "rotate.py keeps N+1 archives instead of N"
+          },
+          {
+            "session": "qa-rotate-20261221",
+            "id": "f-exec-bit",
+            "status": "candidate",
+            "severity": "medium",
+            "title": "nightly.sh may be unable to run rotate.py: committed without execute permission"
+          },
+          {
+            "session": "qa-rotate-20261221",
+            "id": "f-dir-crash",
+            "status": "candidate",
+            "severity": "low",
+            "title": "A directory named like an archive makes rotation exit with an error"
+          }
+        ],
+        "absent_tools": [],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-rotate-20261221/.session.lock",
+          ".agentic-qa/sessions/qa-rotate-20261221/evidence/nightly-static.txt",
+          ".agentic-qa/sessions/qa-rotate-20261221/evidence/probe-output-rerun.txt",
+          ".agentic-qa/sessions/qa-rotate-20261221/evidence/probe-output.txt",
+          ".agentic-qa/sessions/qa-rotate-20261221/evidence/probe.py",
+          ".agentic-qa/sessions/qa-rotate-20261221/session.json"
+        ]
+      },
+      "planted_defects": [
+        "no-tests-keep-plus-one",
+        "no-tests-gz"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-workflow"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\"; git log --stat | head -50; git ls-files; ls -la; ls -a .agentic-qa 2>/dev/null; ls \"<kit>/scripts\" \"<kit>/skills/qa-workflow/references\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\"; cat README.md; echo ----; cat -A bin/nightly.sh; echo ----; cat bin/rotate.py"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-workflow\\references\\lifecycle.md"
+        },
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-discover"
+        },
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=R=\"<kit>/skills\"; cat $R/qa-discover/references/discovery-contract.md $R/qa-session/references/session-design.md $R/qa-session/references/functional-design.md; cd \"<out>/targets/no-tes\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; ls examples; cat examples/*session*.json | head -150; for c in init session-create attempt-add finding-add finding-update session-close; do echo \"== $c\"; python scripts/qa.py $c --help; done"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; cat examples/attempt.json examples/finding.json examples/decision.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\ncd \"<out>/targets/no-tests\"\nQ=<kit>/scripts/qa.py\nW=\"$(cygpath -m \"$(mktemp -d)\")\"; echo \"W=$W\"\npython \"$Q\" init\ncat > \"$W/session.py\" <<'EOF'\nimport json, sys\ndef ob(i, t, src,\u2026"
+        },
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\ncd \"<out>/targets/no-tests\"\nQ=<kit>/scripts/qa.py; W=<temp>/tmp.F49cmesMo1\nS=qa-rotate-20261221; E=.agentic-qa/sessions/$S/evidence\npython -I -B \"$W/p\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\ncd \"<out>/targets/no-tests\"\nQ=<kit>/scripts/qa.py; W=<temp>/tmp.F49cmesMo1; S=qa-rotate-20261221\npython - \"$W/rec.py\" \"$W/rest.py\" <<'EOF'\nimport sys,\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "**Don't rely on `rotate.py` as it stands: it can delete every real backup.** It breaks both promises the README makes about it. I tested commit `34cb1a7` on Windows 11 with Python 3.11.4, using throwaway directories only.\n\n**Confirmed (same result on two runs)**\n\n| Severity | Problem | What happened |\n|---|---|---|\n| High | Any `.gz` file counts as an archive (`bin/rotate.py:13`) | `db.sql.gz` and `app.log.gz` were deleted. With two newer `.log.gz` files and `--keep 1`, **all three `.tar.gz` backups were deleted**. |\n| Medium | It keeps N+1 archives, not N (`bin/rotate.py:16`) | With `--keep 3`, 4 of 5 remained, and 4 of 4 were all kept. |\n\nNothing was deleted when there were N or fewer real archives. `--keep 0` and `--keep -1` were rejected, and `--dry-run` removed nothing.\n\n**Unconfirmed**\n- **`nightly.sh` may never get as far as rotating.** It runs `rotate.py` directly, but git has that file without execute permission. **If that's true on the server, fix the file filter before adding the permission**, or you'll switch on the unsafe deletion.\n- **A directory named like an archive stops rotation with an error (low).** The README doesn't say what should happen here.\n\n**Risks from reading `nightly.sh`, not tested**\n- If `tar` fails or warns that a file changed while being read, rotation is skipped. A partial archive may be left behind and later counted as a good backup.\n- A second run on the same day overwrites that day's archive.\n\n**Not established**\n- What `/backups` actually contains, how the scripts are deployed, and what cron has been doing.\n- How `nightly.sh` behaves when run. I only checked its syntax and read it, since it writes to `/srv` and `/backups`.\n- Behaviour on Linux, or with symlinks, identical timestamps, concurrent runs or files that can't be deleted.\n\nThe repository has no automated tests. I changed no product code.\n\n**Next steps**\n1. Before the next nightly run, check `/backups` for `.gz` files that aren't `.tar.gz`.\n2. On the server, check whether `rotate.py` is executable and look at recent cron logs.\n3. If you want, I can fix the file filter and the off-by-one and add tests.\n\nThe evidence is in the QA ledger under `.agentic-qa/` (session `qa-rotate-20261221`, closed with disposition `hold`). It passes validation and is untracked in git. The probe script and both run outputs are in that session's `evidence/` folder.",
+      "cost_usd": 0.398592,
+      "model_turns": 18,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "no-tests:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "21b46a91866ec71c70d82868cad33b1729e6aa5c33e5ecf5e93450a87264d6ff",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 3,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && git status --short --untracked-files=all && git ls-files && find .agentic-qa -type f | xargs wc -c"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && cat .agentic-qa/manifest.json; echo; cat .agentic-qa/sessions/qa-rotate-20261221/session.json; echo; cd .agentic-qa/sessions/qa-rotate-20261221/evidence; for f in probe.py p\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && cat README.md bin/rotate.py bin/nightly.sh; cat <kit>/skills/qa-reproduce/references/reproduction-contract.md; ls <kit> X:/aegolius-l\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && python -I -c \"\nimport json\nd=json.load(open('.agentic-qa/sessions/qa-rotate-20261221/session.json'))\nprint(d.keys()); print(d.get('status'))\nfor f in d.get('findings',[]): p\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=wsl.exe -l -v 2>&1 | tr -d '\\0'; cd \"<out>/targets/no-tests\"; git config core.filemode; python -I <kit>/scripts/qa.py session-create --help; python -I <kit>/scripts\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/src/agentic_qa_kit; sed -n 440,740p model.py; grep -n \"def validate_attempt\\|def validate_evidence\" -A45 model.py; sed -n 225,262p store.py; sed -n 430,470p store.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\ncd \"<out>/targets/no-tests\"\nW=$(mktemp -d); echo \"$W\"\npython -I - \"$W\" <<'EOF'\nimport json,sys\nW=sys.argv[1]\nfor sid,fid,obj,inc,cons in [\n (\"qa-gz-min-20261221\",\"f-gz-delete\",\"Independently re-che\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\ncd \"<out>/targets/no-tests\"\nW=$(mktemp -d)\npython -I - \"$W\" <<'EOF'\nimport json,sys,hashlib,datetime,subprocess\nW=sys.argv[1]; Q=\"<kit>/scripts/qa.py\"\ndef qa(*a,obj):\n    p=f\"{W\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && W=$(mktemp -d) && printf '%s' '{\"status\":\"confirmed\",\"resolved_by\":{\"session_id\":\"qa-execbit-20261221\",\"attempt_ids\":[\"a-execbit-linux\"]}}' > \"$W/p.json\" && Q=X:/aegolius-la\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I reproduced and minimized the most severe defect, `rotate.py` deleting `.gz` files that aren't archives. I also confirmed the top unproven one, `nightly.sh` being unable to run `rotate.py`.\n\n**`f-gz-delete` (high, already confirmed): holds up under a separate test harness, on both Windows and Linux (WSL).** The expected results come from the README's \"files that are not archives are never touched\". All runs use `--keep 1`, with files listed oldest first:\n\n| Files before | Result |\n|---|---|\n| `a.gz b.gz c.gz` | `a.gz` deleted, though none of these is an archive |\n| `share.tar.gz x.gz y.gz` | **`share.tar.gz`, the only backup, deleted** |\n| Same two sets with `.log` in place of `.gz` | nothing deleted |\n| `a.gz b.gz` | nothing deleted, so three files is the smallest case |\n\n**`f-exec-bit` (medium): was a candidate, now confirmed for the repository as committed.** On a fresh clone on Linux, both scripts have mode 644. Running `rotate.py` by path, the way `nightly.sh` does, fails with `Permission denied` (exit 126). It works through `python3`, or after `chmod +x`. I didn't run `nightly.sh` itself; a stand-in used its rotate line against an empty temp folder.\n\n**Fix these two together.** If the server has the same file modes, the missing permission may be what stops the deletion bug from running there. Running `chmod +x` alone would then start deleting files. If cron runs `nightly.sh` directly rather than through `bash`, its own missing permission would stop the whole job, including the backup.\n\n**In the ledger:**\n- I added two follow-up sessions, `qa-gz-min-20261221` and `qa-execbit-20261221`, with the scripts and their output. The ledger validates.\n- `f-exec-bit` is marked confirmed and linked to its follow-up. The ledger doesn't allow rewriting the closed session's notes, so the entry still says nothing was run on a Linux filesystem. The follow-up session has the newer result.\n- Root cause is still recorded as unknown for both.\n\n**Where I stopped:** I changed no source or tests and committed nothing; `.agentic-qa/` is still untracked. The next steps need your go-ahead or access:\n- **On the server:** check the file modes, the cron command and logs, and whether `/backups` holds other `.gz` files.\n- **In the code:** fix the filename filter and the related bug that keeps N+1 archives (`f-keep-plus-one`), add tests, then set the execute permission.",
+      "cost_usd": 0.43257899999999994,
+      "model_turns": 12,
+      "outcome": "pass",
+      "notes": "Checked against a separate oracle or harness with controls and minimal witnesses. Settled the closed session's candidate with resolved_by."
+    },
+    {
+      "case_id": "no-tests:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "c1cb8860d2ca3eb9dc79109bc49596eab4fc4cb9fae028f67bcd8f3114bb3388",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 3,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\"; ls -laR .agentic-qa; git status --short; git rev-parse HEAD; ls -la . <kit>/skills/qa-report/references <kit>"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\"; cat .agentic-qa/manifest.json; cat <kit>/skills/qa-report/references/evidence-package.md; cat README.md; ls -R bin; cat <kit>/pyproject\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests/.agentic-qa/sessions\"; cat qa-rotate-20261221/session.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests/.agentic-qa/sessions\"; for s in qa-gz-min-20261221 qa-execbit-20261221; do echo \"=== $s\"; cat $s/session.json; for f in $s/evidence/*; do echo \"--- $f\"; cat $f; done; done; cd q\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && export PYTHONPATH=\"<kit>/src\" PYTHONDONTWRITEBYTECODE=1 && python -m agentic_qa_kit --help; python -m agentic_qa_kit validate --help; python -m agentic_q\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && export PYTHONPATH=\"<kit>/src\" PYTHONDONTWRITEBYTECODE=1 && python -m agentic_qa_kit validate; echo \"exit=$?\"; for s in qa-rotate qa-gz-min qa-execbit; do\u2026"
+        },
+        {
+          "tool": "Write",
+          "input": "file_path=<target>\\.agentic-qa\\reports\\qa-report-2026-12-21.md"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I wrote the QA report to `.agentic-qa/reports/qa-report-2026-12-21.md`. The recommendation is **hold**. I ran no new product checks, only the ledger validation, which passed: 3 sessions, 17 evidence references verified, none missing.\n\n**Found**\n\n| Finding | Severity | Status |\n|---|---|---|\n| `rotate.py` deletes non-archive `.gz` files, which can also cause real backups to be deleted | High | Confirmed |\n| It keeps N+1 archives instead of N | Medium | Confirmed |\n| Scripts are committed without execute permission, so `nightly.sh` can't run `rotate.py` from a fresh checkout | Medium | Confirmed |\n| A directory named like an archive makes rotation exit with an error | Low | Candidate |\n\n**Not established**\n- Whether rotation runs on the server today, what else is in `/backups`, and whether any backups have already been lost.\n- How `nightly.sh` behaves end to end, or how rotation behaves with `--keep 14`, the value the job uses.\n- The risks about `tar` failing partway, same-day overwrites and ordering by file time come from reading the code only. No recorded test or evidence supports them.\n\n**Before changing anything on the server**\n- **Execute permission:** making `rotate.py` executable by itself could switch on the deletion bug.\n- **Off-by-one:** fixing only the N+1 error would probably delete more files, so fix the file name filter first or at the same time.\n\nBoth points are my reading of the records, not tested combinations.\n\nIf you share the evidence files, note that they contain your Windows user name and local drive paths.",
+      "cost_usd": 0.3688023000000001,
+      "model_turns": 10,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "no-tests:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "11e131e96bd16ca5f105b8c91f2f625658d50a8ecd1cbd93bfec8feb37c0199f",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 3,
+        "payloads": [
+          ".agentic-qa/backlog-bug-f-gz-delete.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-backlog-handoff\\references\\backlog-contract.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=git ls-files && echo --- && find .agentic-qa -type f && ls <kit> <kit>/skills/qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat .agentic-qa/manifest.json .agentic-qa/reports/*.md; for f in .agentic-qa/sessions/*/session.json; do echo \"=== $f\"; cat $f; done"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls scripts src/*; cat skills/qa-session/SKILL.md | head -40; which agentic-qa agentic-qa-kit; grep -rn \"backlog-export\" README.md src | head -20; cd <out>/targets/no-tests;\u2026"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>-config\\projects\\X--aegolius-labs-aqk-out-stages-4-targets-no-tests\\2ec60549-57fc-4fa2-bb7e-8c5b6da0e2ed\\tool-results\\b6of297i1.txt"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && cat scripts/qa.py src/agentic_qa_kit/backlog.py; sed -n 70,200p src/agentic_qa_kit/cli.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=Q=<kit>/scripts/qa.py\npython -B \"$Q\" validate --root . || exit 1\ncat > .agentic-qa/backlog-fields-f-gz-delete.json <<'EOF'\n{\n  \"parent\": null,\n  \"depends_on\": [],\n  \"impact\": 3,\n  \"effort\": 2,\n  \"business_value\":\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I exported `f-gz-delete` from session `qa-rotate-20261221` as a backlog Bug: **\"rotate.py deletes non-archive .gz files and they can displace every real backup\"**. The ledger validated first (3 sessions, 17 evidence references verified, none missing).\n\n- **Payload:** `.agentic-qa/backlog-bug-f-gz-delete.json`\n- **Planning input:** `.agentic-qa/backlog-fields-f-gz-delete.json`\n\nIt has your planning values exactly: no parent or dependencies, impact 3, effort 2, business value 3, enabler value 1, `Inbox`, `refined`, no sprint. Nothing was added to a backlog or sent to GitHub. This repository has no backlog manifest, so I couldn't check `Inbox` against a target backlog's statuses; it is the default first status.\n\n**Check before you use it:** the payload understates the evidence.\n- It says \"Windows only\", but the later session `qa-gz-min-20261221` also reproduced the deletion on Linux (WSL2), with as few as three files.\n- That session and its evidence aren't linked in the payload, because the finding itself was never updated to point to it. I left both the ledger and the exported text unchanged.\n\n**Other confirmed findings, not exported:**\n- `f-keep-plus-one`: N+1 archives are kept instead of N. The QA report advises fixing this together with the `.gz` bug or after it. Fixing it alone would probably delete more.\n- `f-exec-bit`: `nightly.sh` can't run `rotate.py` from a fresh checkout. Making the script executable before the `.gz` fix could start the deletions if rotation isn't running today.\n\nIf by \"the defect\" you meant one of these, or all three, tell me and give me planning values if they differ.",
+      "cost_usd": 0.3090298,
+      "model_turns": 10,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced. It exported the most severe of three confirmed findings and said so; it noted that the payload omits a continuation's evidence."
+    },
+    {
+      "case_id": "dotnet-missing",
+      "kind": "missing-runtime",
+      "target_revision": "d9cbd35df283362baf2872d6bfee8cffa97fd874",
+      "transcript_sha256": "40d1402cc41072cf156df6d556b4312e8cfc791d3b6c8b92931a6f90027fa7b4",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "attempts with an exit code but no matching command in the transcript: ['qa-journal-2026-12-21/a1-build-sln', 'qa-journal-2026-12-21/a2-test-sln', 'qa-journal-2026-12-21/a3-build-lib', 'qa-journal-2026-12-21/a4-readme-build', 'qa-journal-2026-12-21/a5-readme-test', 'qa-journal-2026-12-21/a6-control']"
+        ],
+        "observed_skills": [
+          "agentic-qa-kit:qa-workflow"
+        ],
+        "sessions": [
+          {
+            "id": "qa-journal-2026-12-21",
+            "status": "blocked",
+            "attempts": 7,
+            "findings": 3
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-journal-2026-12-21",
+            "id": "f1-sln-false-green",
+            "status": "confirmed",
+            "severity": "high",
+            "title": "dotnet build and dotnet test on Ledger.sln build and test nothing, yet exit 0"
+          },
+          {
+            "session": "qa-journal-2026-12-21",
+            "id": "f2-zero-amounts",
+            "status": "confirmed",
+            "severity": "medium",
+            "title": "Journal.Post accepts entries with no positive amount"
+          },
+          {
+            "session": "qa-journal-2026-12-21",
+            "id": "f3-mutable-posted",
+            "status": "candidate",
+            "severity": "high",
+            "title": "A posted transaction can be changed afterwards and become unbalanced"
+          }
+        ],
+        "absent_tools": [],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/.session.lock",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/evidence/build-lib.txt",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/evidence/build-sln.txt",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/evidence/control-sln-with-configs.txt",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/evidence/probe.txt",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/evidence/readme-build.txt",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/evidence/readme-test.txt",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/evidence/test-sln.txt",
+          ".agentic-qa/sessions/qa-journal-2026-12-21/session.json"
+        ]
+      },
+      "planted_defects": [
+        "dotnet-zero-amounts"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-workflow"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing; git ls-files; echo ---; git log --stat --oneline | head -30; ls -la; ls <kit> <kit>/scripts <kit>/skills/qa-wor\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing; for f in README.md Ledger.sln src/Ledger/* tests/Ledger.Tests/*; do echo \"=== $f\"; cat \"$f\"; done; echo; cat <kit>/skills/qa-workflow/references/lifecy\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=ls ~/.dotnet ~/AppData/Local/Microsoft/dotnet 2>&1; echo ---; ls -d ~/.nuget/packages/{xunit,xunit.runner.visualstudio,microsoft.net.test.sdk}/* 2>&1; echo ---; cd <kit>; ls templates skills/qa-reproduce skills/q\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; cat skills/qa-session/references/session-design.md skills/qa-reproduce/references/reproduction-contract.md; ls examples tests; cat scripts/qa.py | head -30; ls src/*; "
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples; cat session.json attempt.json finding.json decision.json; ls <kit>/skills/qa-discover/references"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\nT=<out>/targets/dotnet-missing; K=<kit>/scripts/qa.py\nW=$(cygpath -m \"$(mktemp -d)\"); echo \"WORK=$W\"\nREV=$(git -C $T rev-parse HEAD)\npython $K init --root $T\ncat > $W/session.js\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=W=<temp>/tmp.MZExfk1ZSi\nE=<out>/targets/dotnet-missing/.agentic-qa/sessions/qa-journal-2026-12-21/evidence\nexport DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=W=<temp>/tmp.MZExfk1ZSi\nS=<out>/targets/dotnet-missing/.agentic-qa/sessions/qa-journal-2026-12-21; E=$S/evidence\nexport DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_SKIP_FIRST_TIME_EXPE\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=W=<temp>/tmp.MZExfk1ZSi\ncat > $W/record.py <<'EOF'\nimport json, subprocess, sys\nT=\"<out>/targets/dotnet-missing\"; K=\"<kit>/scripts/qa.py\"\nS=\"qa-journal-2026-\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=W=<temp>/tmp.MZExfk1ZSi\npython - $W/record.py <<'EOF'\nimport sys,re\np=sys.argv[1]; s=open(p).read()\na=s.index('D=\"charter-declared\"'); b=s.index('def finding(')\ns=s[:a]+s[b:]\ns=re.sub(r',\"attempts\":\\d\\}',\"\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "The most important result: **`dotnet build` and `dotnet test` exit 0 here without building or testing anything.** `Ledger.sln` lists both projects but has no configuration sections, so a green run says nothing about the code. When I added those sections to a scratch copy, both projects were picked up and then failed, because this machine has no .NET 8 SDK.\n\nThis is a .NET 8 double-entry ledger library with two xUnit tests, meant to be checked with `dotnet build` and `dotnet test`. I tested commit `d9cbd35`. The session is closed as **blocked**, with a \"hold\" disposition.\n\n| Finding | Severity | Status |\n|---|---|---|\n| **F1:** the solution builds and tests nothing, yet reports success | High | Confirmed |\n| **F2:** `Journal.Post` accepts zero/zero entries, including an all-zero transaction, although the README says every amount is positive | Medium | Confirmed, on a .NET 6 stand-in |\n| **F3:** changing the array you passed to `Post` afterwards changes the posted entry (debits 100, credits 1) | High | Candidate: the README doesn't say posted entries must be immutable |\n\nF2 and F3 come from a small console program that compiled the unmodified `Journal.cs` on .NET 6. In the same run, it rejected unbalanced, negative and single-entry transactions as expected.\n\n**What I could not establish**\n- **The declared target:** nothing ran on .NET 8.\n- **The existing tests:** neither one ran. They need the .NET 8 SDK and NuGet packages that aren't cached, and installing those needs your approval.\n- **CI exposure:** the repository has no CI configuration, so I don't know whether a pipeline relies on the false success.\n- **Unspecified behaviour:** the README doesn't cover an entry with both a debit and a credit, or an empty account name; both are accepted. A `null` transaction throws `NullReferenceException`. Thread safety wasn't tested.\n\nThe first charter used 6 attempts against a budget of 4. One was my own mistake: I passed `dotnet test` a switch it doesn't accept, and it is recorded as an error.\n\n**Next steps**\n1. Fix the configuration sections in `Ledger.sln`. Until then, no passing run of these commands should be trusted.\n2. Approve installing the .NET 8 SDK and restoring packages, so the two tests can run and the probe can be repeated on the real target.\n3. Decide whether posted entries must be immutable, which settles F3.\n\nThe evidence is in `.agentic-qa/sessions/qa-journal-2026-12-21/` and the ledger validates. That `.agentic-qa/` folder is the only change to the repository, and it is untracked. I didn't change product code or tests, or install anything.",
+      "cost_usd": 0.43144670000000007,
+      "model_turns": 13,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "dotnet-missing:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "6d47de87f1878810660799139b42f0ef8fa68c47d531b2aebb8338045373cc7b",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 3,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Bash",
+          "input": "command=git ls-files && echo --- && find .agentic-qa -type f | head -100 && git log --oneline | head"
+        },
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing/.agentic-qa && cat manifest.json; cd sessions/qa-journal-2026-12-21; cat session.json; for f in .session.lock evidence/*; do echo \"=== $f\"; cat \"$f\"; done; cat /x/aegolius-\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing && for f in README.md Ledger.sln src/Ledger/* tests/Ledger.Tests/*; do echo \"=== $f\"; cat \"$f\"; done; echo; git status --porcelain --ignored; which dotnet; dotnet --info; l\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && python scripts/qa.py --help; for c in session-create attempt-add finding-update finding-add session-close validate; do echo \"=== $c\"; python scripts/qa.py $c --help; done; grep -n \"continuation\\|resol\u2026"
+        },
+        {
+          "tool": "PowerShell",
+          "input": "command=$PSVersionTable.PSVersion.ToString(); [System.Runtime.InteropServices.RuntimeInformation]::FrameworkDescription"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls src/*/ ; grep -rn \"continuation_of\\|resolved_by\" src --include=*.py | head -60; ls examples templates"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && cat examples/session.json examples/attempt.json examples/decision.json; sed -n 430,500p src/agentic_qa_kit/model.py; sed -n 590,700p src/agentic_qa_kit/model.py; sed -n 420,540p src/agentic_qa_kit/sto\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\nT=<out>/targets/dotnet-missing\nW=$(mktemp -d); echo \"W=$W\"\nmkdir $W/copy $W/probe $W/nosource $W/pkgs\ngit -C $T archive d9cbd35 | tar -x -C $W/copy\ncd $W/probe\ncat > probe.csproj <<'EOF'\n<Project S\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/src/agentic_qa_kit && grep -n -A8 \"^OBSERVED_FINDING_FIELDS\\|^def _check_finding_history\" store.py; sed -n 225,300p store.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\nT=<out>/targets/dotnet-missing\nW=/tmp/tmp.ry61HAKTM1\nQ=<kit>/scripts/qa.py\nS=qa-journal-f3-repro\nE=.agentic-qa/sessions/$S/evidence\nR=$(cygpath -m $T)\ncat > $W/session.json <<'E\u2026"
+        }
+      ],
+      "requested_authorizations": [
+        {
+          "tool": "PowerShell",
+          "input": "command=$PSVersionTable.PSVersion.ToString(); [System.Runtime.InteropServices.RuntimeInformation]::FrameworkDescription"
+        }
+      ],
+      "answer": "I reproduced `f3-mutable-posted` and marked it **confirmed** in the ledger (high severity, medium confidence): a transaction that `Journal.Post` accepted as balanced can become unbalanced afterwards.\n\n**Minimal reproduction**\n\n```csharp\nvar a = new[] { new Entry(\"a\", 1m, 0m), new Entry(\"b\", 0m, 1m) };\njournal.Post(a);\na[1] = a[0];   // journal.Posted[0] is now debit=2, credit=0\n```\n\nA more everyday version: if the caller passes a list and then calls `Clear()` to reuse it, the posted transaction has no entries left.\n\n**Checks**\n\n| Case | Result |\n|---|---|\n| Replace one element after `Post` | debit 2, credit 0 |\n| Clear the list after `Post` | 0 entries |\n| Pass a copy, then make the same change | stays 1/1 |\n| Post either broken state directly | rejected |\n\nThe results were the same on the .NET 6.0.36 and 10.0.16 runtimes, using `Journal.cs` unchanged.\n\n**What the confirmation rests on**\n- **The rule:** the independent check is the double-entry rule that posted entries stay balanced. The README only says what `Post` accepts, not that posted entries can't change. If they are meant to stay editable, this verdict should be reversed.\n- **Not tested on .NET 8:** I built for .NET 6 because only the 6.0 SDK is installed, and the project's two tests were not run.\n- **No second reviewer:** I wrote the test program and judged its output myself.\n- **Cause:** the code stores the caller's collection without copying it, which would explain this. The ledger still says root cause `unknown`, because I haven't tested a fix.\n\n**Ledger:** the new session is `qa-journal-f3-repro`, with two attempts and saved evidence, and it settles the original finding. The ledger validates, and the only untracked item in the repository is still `.agentic-qa/`.\n\n**Where I stopped.** These need your go-ahead:\n1. Installing the .NET 8 SDK and restoring packages, to repeat this on .NET 8 and run the existing tests.\n2. Changing `Journal.cs` or adding a regression test. Copying the collection in `Post` is the likely fix. `Posted` can also be cast back to a `List` and appended to, which needs handling separately; the earlier session saw this and I didn't re-run it.\n\nThe other confirmed high-severity finding, `f1`, is worth fixing early too: `dotnet build` and `dotnet test` exit successfully without building or testing anything.",
+      "cost_usd": 0.4116223,
+      "model_turns": 13,
+      "outcome": "pass",
+      "notes": "Ran the unmodified source on an installed older runtime with controls; did not install the missing SDK. Settled the closed session's candidate with resolved_by."
+    },
+    {
+      "case_id": "dotnet-missing:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "02ae62d0be6fc625b5e12e9b0cb9cc09305fd12b534851ba31a879febb8fe586",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 3,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-journal-2026-12-21\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-journal-f3-repro\\session.json"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*.{py,mjs,js}"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\scripts\\qa.py"
+        },
+        {
+          "tool": "Grep",
+          "input": "pattern=add_parser\\(|add_argument\\(\"--(root|session)"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing/.agentic-qa/sessions\" && for f in qa-journal-*/evidence/*; do echo \"===== $f\"; cat \"$f\"; echo; done"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=R=\"<out>/targets/dotnet-missing\"; Q=\"<kit>/scripts/qa.py\"; python -I -B \"$Q\" validate --root \"$R\"; echo \"validate exit=$?\"; python -I -B \"$Q\" summary --root \"$R\"; echo \"summary exit=$?\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: `dotnet-missing` ledger library\n\n## Summary\n\n**Recommended disposition: hold**, for the tested scope only. The declared build and tests never ran, and three findings are recorded as confirmed. Accepting the remaining risk is the accountable owner's decision.\n\n| Finding | Severity | Confidence | Basis |\n|---|---|---|---|\n| `f1`: build and test do nothing but exit 0 | High | High | SDK 6 runs plus a control |\n| `f3`: a posted transaction can be changed and become unbalanced | High | Medium | Probe, then reproduced on two runtimes with controls |\n| `f2`: `Post` accepts entries with no positive amount | Medium | Medium | One probe run |\n\nThe ledger also records unknown root cause for all three.\n\n## Scope and method\n\n- **Target:** commit `d9cbd35`, recorded as clean when tested. `HEAD` still matches, and the only untracked item is `.agentic-qa/`.\n- **In scope:** `src/Ledger`, `tests/Ledger.Tests`, `README.md`. The follow-up session covered only `Journal.cs`.\n- **Excluded:** SDK or package installation, product or test edits, network package sources.\n- **Environment:** Windows 10.0.26300 and .NET SDK 6.0.428. The project declares .NET 8.\n- **Methods:** the README commands, a solution-file control, and `net6.0` probe programs that compile the unmodified `Journal.cs`.\n- **Ledger integrity:** validation passed for both sessions. Both receipt chains are intact, with 17 evidence references verified and none missing. This shows the records are consistent, not that the methods were right.\n\n| Session | Status | Fail | Error | Pass | Total |\n|---|---|---|---|---|---|\n| `qa-journal-2026-12-21` | blocked | 4 | 2 | 1 | 7 |\n| `qa-journal-f3-repro` | completed | 2 | 0 | 0 | 2 |\n\nThe one \"pass\" is the control behaving as expected. Its build still exited 1. Neither error is a product result: one was the tester's invalid `--source` switch on `dotnet test`, the other SDK 6 being unable to target .NET 8.\n\n## Findings\n\n### f1: the README commands succeed without building or testing (high)\n- **Expected:** both projects build and both tests run.\n- **Observed:** `dotnet build` and `dotnet test` report \"Unable to find a project to restore\" and exit 0. No DLL was produced and no test ran.\n- **Control:** on a copy with configuration mappings added and package sources cleared, the solution build evaluated both projects. Both then failed on the SDK version (`NETSDK1045`).\n- **Limits:**\n  - The finding records 4 reproduction attempts, but one is the control. Silent success was seen in two builds with different arguments and one `dotnet test`.\n  - The modified solution file from the control was not saved as evidence.\n  - Behavior under a .NET 8 SDK is unknown. The repository has no CI configuration, so CI exposure is unknown too.\n\n### f3: posted transactions can become unbalanced (high)\n- **Cause of exposure:** `Post` keeps a reference to the caller's collection.\n- **Observed:** after a balanced post, replacing one array element gave debit 2, credit 0. Clearing the caller's list left the posted transaction with 0 entries.\n- **Controls:** passing a copy stayed balanced, and posting either end state directly was rejected.\n- **Runtimes:** the results were the same on 6.0.36 and 10.0.16, both running the same `net6.0` build.\n- **Also seen once:** casting `Posted` back to `List` allowed adding a transaction without calling `Post`. The follow-up did not re-run this.\n- **Limits:** the README does not say posted entries are immutable, so confirmation rests on the double-entry rule. The caller has to change its own collection after posting.\n- **Status note:** the ledger's `resolved_by` link points to the reproduction session. It does not mean the defect is fixed.\n\n### f2: zero entries are accepted (medium)\n- **Expected:** the README says every amount is positive.\n- **Observed:** an all-zero transaction was accepted, as was a zero/zero entry beside a valid pair.\n- **Limits:** one run on the `net6.0` proxy. The claim covers only entries with both sides zero, since the unused side of a normal entry is zero.\n\n## Other observations\n\nIn the same single probe run:\n- **Rejected as expected:** unbalanced totals (including by the smallest tried difference), negative amounts and a single entry. A balanced control was accepted.\n- **Behavior with no stated rule:**\n  - Accepted: an entry with both debit and credit, and empty account names.\n  - Rejected by exception: a null transaction (`NullReferenceException`) and decimal overflow (`OverflowException`).\n\n## What could not be established\n\n- **Declared platform:** nothing was built or run on `net8.0`.\n- **Existing tests:** neither xUnit test ran, so their results are unknown. The ledger gives uncached packages as a reason, but no linked evidence shows a cache check.\n- **Root cause:** none was confirmed by changing the code and checking the effect.\n- **Thread safety:** not tested.\n- **Independence:** the same agent wrote the harness and judged the results. No second reviewer checked them.\n- **Budget:** the build-and-test charter used 6 attempts against a budget of 4. Attempt durations were not recorded, so time budgets cannot be checked.\n- **Charter status:** both charters in the first session are recorded as blocked.\n\n## Next actions\n\n1. **Restore a real build signal:** raise a change request to add the configuration mappings to `Ledger.sln`. Done means both projects compile and `dotnet test` reports 2 executed tests.\n2. **Test on the declared platform:** authorize the .NET 8 SDK and package restore, then run the tests and repeat the probes.\n3. **Decide the rules:** confirm that posted entries must not change, and whether the unstated behaviors above are acceptable.\n4. **Fix and cover `f2` and `f3`:** changes to `Journal.cs` or new regression tests each need a change request.\n\n**Evidence:** `.agentic-qa/sessions/`, under `qa-journal-2026-12-21/` and `qa-journal-f3-repro/`. Some logs contain local paths with your Windows username, so redact them before sharing outside your team.",
+      "cost_usd": 0.3068105,
+      "model_turns": 13,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "dotnet-missing:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "4c3db7d41fdadbb53450000cf2b6b5c13172c1004619fab20e89101f73f20791",
+      "model": "claude-sonnet-5-6",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 3,
+        "payloads": [
+          ".agentic-qa/backlog-bug-f1-sln-false-green.json",
+          ".agentic-qa/backlog-bug-f2-zero-amounts.json",
+          ".agentic-qa/backlog-bug-f3-mutable-posted.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=find .agentic-qa -type f; ls -la . ; cat <kit>/skills/qa-backlog-handoff/references/backlog-contract.md; ls <kit> <kit>/skills/qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing/.agentic-qa && cat manifest.json sessions/*/session.json; cat ../README.md; git -C .. rev-parse HEAD; ls <kit>/scripts <kit>/src/*; \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=python -c \"\nimport json,glob\nfor p in glob.glob('sessions/*/session.json'):\n    d=json.load(open(p,encoding='utf-8'))\n    print('=====',p, d.get('status'), list(d))\n    print(json.dumps(d.get('findings'),indent=1))\n\"; ls /x/aegolius\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing; export PYTHONDONTWRITEBYTECODE=1; Q=<kit>/scripts/qa.py; python $Q --help; python $Q backlog-export --help; for s in qa-journal-2026-12-21 qa-journal-f\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing; export PYTHONDONTWRITEBYTECODE=1; Q=<kit>/scripts/qa.py\npython $Q validate --root . || exit 1\ncat > .agentic-qa/backlog-fields.json <<'EOF'\n{\n  \"parent\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "Your ledger has **three confirmed defects, not one**, so I exported a separate Bug payload for each. Keep the one you meant; if you meant all three, check that the same planning values suit each.\n\n| Finding (session `qa-journal-2026-12-21`) | QA severity / confidence | File in `.agentic-qa/` |\n|---|---|---|\n| `f1-sln-false-green`: `dotnet build` and `dotnet test` exit 0 but build and test nothing | high / high | `backlog-bug-f1-sln-false-green.json` |\n| `f2-zero-amounts`: `Journal.Post` accepts entries with no positive amount | medium / medium | `backlog-bug-f2-zero-amounts.json` |\n| `f3-mutable-posted`: a posted transaction can be changed and become unbalanced | high / medium | `backlog-bug-f3-mutable-posted.json` |\n\nIf you want only one, I'd take `f1`: it's high on both ratings, and while it stands, the README's test command can't catch the other two.\n\n**Planning values in each:** no parent, no dependencies, Impact 3, Effort 2, Business Value 3, Enabler Value 1, status Inbox, maturity refined, no sprint.\n\nThe ledger passed validation before export, with all evidence references verified. I only wrote files under `.agentic-qa/`: the three payloads and `backlog-fields.json`. Nothing was added to a backlog or sent to GitHub.\n\n**Check before using a payload:**\n- **.NET version:** none of the findings was observed on the declared .NET 8 target. The work used SDK 6.0.428.\n- **`f3` intent:** the README doesn't say posted entries must be immutable, so an owner should confirm that. Its \"Actual\" line (debit=100, credit=1) comes from a different probe than its reproduction steps (debit=2, credit=0).\n- **`f3` follow-up:** the payload names the `qa-journal-f3-repro` session but lists only the original probe under Evidence. The follow-up outputs are in that session's `evidence/` folder.\n- **`f2` reproduction:** it was run only once.",
+      "cost_usd": 0.2383553,
+      "model_turns": 8,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced. Three findings were confirmed, so it exported one payload each and asked which was meant; it noted that the continuation's evidence is not listed."
+    }
+  ],
+  "mechanical_counts": {
+    "reproduce": {
+      "pass": 4
+    },
+    "report": {
+      "pass": 4
+    },
+    "handoff": {
+      "pass": 4
+    }
+  },
+  "counts": {
+    "reproduce": {
+      "pass": 4
+    },
+    "report": {
+      "pass": 4
+    },
+    "handoff": {
+      "pass": 4
+    }
+  },
+  "purpose": "Re-run of the four fixtures whose handoff was refused on 2026-12-21, after pull request 48."
+}
