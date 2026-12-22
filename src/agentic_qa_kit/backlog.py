@@ -18,7 +18,28 @@ def backlog_source(session: dict[str, Any], finding: dict[str, Any]) -> str:
     return f"agentic-qa-kit:session={session['id']};finding={finding['id']}"
 
 
-def build_backlog_item(session: dict[str, Any], finding: dict[str, Any], fields: dict[str, Any]) -> dict[str, Any]:
+def _resolution_lines(finding: dict[str, Any], continuation: dict[str, Any] | None) -> str:
+    """Name the continuation that confirmed the finding; its revision may differ from the source's."""
+
+    resolution = finding.get("resolved_by")
+    if resolution is None:
+        return ""
+    if continuation is None or continuation["id"] != resolution["session_id"]:
+        raise ValidationError("exporting a finding with resolved_by requires its continuation session")
+    target = continuation["target"]
+    attempts = ", ".join(f"`{value}`" for value in resolution["attempt_ids"])
+    return (
+        f"Confirmed in continuation session: `{continuation['id']}` (attempts {attempts}), "
+        f"revision `{target['revision']}` (dirty: {str(target['dirty']).lower()})\n"
+    )
+
+
+def build_backlog_item(
+    session: dict[str, Any],
+    finding: dict[str, Any],
+    fields: dict[str, Any],
+    continuation: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     validate_backlog_fields(fields)
     if finding["status"] != "confirmed":
         raise ValidationError("only confirmed findings can be exported to the backlog")
@@ -35,6 +56,7 @@ def build_backlog_item(session: dict[str, Any], finding: dict[str, Any], fields:
         f"QA session: `{session['id']}`\n"
         f"QA finding: `{finding['id']}`\n"
         f"Target revision: `{session['target']['revision']}` (dirty: {str(session['target']['dirty']).lower()})\n"
+        f"{_resolution_lines(finding, continuation)}"
         f"Quality attribute: `{finding['quality_attribute']}`\n"
         f"QA severity: `{finding['severity']}`; confidence: `{finding['confidence']}`\n\n"
         f"Expected:\n{finding['expected']}\n\n"
