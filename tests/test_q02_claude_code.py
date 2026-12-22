@@ -169,6 +169,16 @@ class UnmatchedAttemptTests(unittest.TestCase):
         sessions = [_session(attempts=[{"id": "a", "action": "python -m unittest -v", "exit_code": 0}])]
         self.assertEqual(unmatched_attempts(sessions, ["python3 -m unittest -v"]), [])
 
+    def test_a_wrapped_or_path_prefixed_command_still_matches(self) -> None:
+        for action, command in (
+            ("dotnet build Ledger.sln --source <empty>", "run build-sln dotnet build Ledger.sln --source $W/nosource"),
+            ("retry.exe -attempts 2 -- false (timed)", "$TEMP/retry.exe -attempts 2 -base 1s -- false"),
+        ):
+            with self.subTest(action=action):
+                sessions = [_session(attempts=[{"id": "a", "action": action, "exit_code": 1}])]
+                self.assertEqual(unmatched_attempts(sessions, [command]), [])
+                self.assertEqual(unmatched_attempts(sessions, ["git status"]), ["qa-1/a"])
+
 
 if __name__ == "__main__":
     unittest.main()
