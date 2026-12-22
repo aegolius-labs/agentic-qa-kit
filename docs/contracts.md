@@ -102,7 +102,8 @@ summary, expected and actual behavior, oracle and linked attempts stay as the
 closed session recorded them. The session stays closed, and the update gets a
 `finding-update` receipt after `session-close`. A version-1 session must be
 migrated first. `validate` checks the link, and `backlog-export` names the
-continuation, its attempts and its target revision. No other write to a closed
+continuation, its attempts and its target revision, and lists the evidence of
+the attempts cited. No other write to a closed
 session's findings is accepted.
 
 ## Receipts

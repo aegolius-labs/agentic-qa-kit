@@ -5,9 +5,9 @@ from typing import Any
 from .model import ValidationError, validate_backlog_fields
 
 
-def _evidence_lines(finding: dict[str, Any]) -> list[str]:
+def _evidence_lines(evidence: list[dict[str, Any]]) -> list[str]:
     lines: list[str] = []
-    for item in finding["evidence"]:
+    for item in evidence:
         description = f" — {item['description']}" if item.get("description") else ""
         digest = f" ({item['digest']})" if item.get("digest") else ""
         lines.append(f"- {item['kind']}: {item['location']}{digest}{description}")
@@ -49,20 +49,30 @@ def build_backlog_item(
     reproduction = finding["reproduction"]
     preconditions = "\n".join(f"- {value}" for value in reproduction["preconditions"]) or "- None recorded"
     steps = "\n".join(f"{index}. {value}" for index, value in enumerate(reproduction["steps"], start=1))
-    evidence = "\n".join(_evidence_lines(finding))
+    resolution = _resolution_lines(finding, continuation)
+    attempts = f"{reproduction['attempts']} attempts"
+    entries = list(finding["evidence"])
+    if resolution:
+        # The finding counts and cites only its own session's attempts.
+        cited = finding["resolved_by"]["attempt_ids"]
+        attempts += f", plus {len(cited)} in the continuation"
+        for attempt in continuation["attempts"]:
+            if attempt["id"] in cited:
+                entries += [item for item in attempt["evidence"] if item not in entries]
+    evidence = "\n".join(_evidence_lines(entries))
     limitations = "\n".join(f"- {value}" for value in finding["limitations"]) or "- None recorded"
     description = (
         f"{finding['summary']}\n\n"
         f"QA session: `{session['id']}`\n"
         f"QA finding: `{finding['id']}`\n"
         f"Target revision: `{session['target']['revision']}` (dirty: {str(session['target']['dirty']).lower()})\n"
-        f"{_resolution_lines(finding, continuation)}"
+        f"{resolution}"
         f"Quality attribute: `{finding['quality_attribute']}`\n"
         f"QA severity: `{finding['severity']}`; confidence: `{finding['confidence']}`\n\n"
         f"Expected:\n{finding['expected']}\n\n"
         f"Actual:\n{finding['actual']}\n\n"
         f"Preconditions:\n{preconditions}\n\n"
-        f"Reproduction ({reproduction['reproducibility']}, {reproduction['attempts']} attempts):\n{steps}\n\n"
+        f"Reproduction ({reproduction['reproducibility']}, {attempts}):\n{steps}\n\n"
         f"Oracle:\n{finding['oracle']}\n\n"
         f"Evidence:\n{evidence}\n\n"
         f"Limitations:\n{limitations}\n\n"
