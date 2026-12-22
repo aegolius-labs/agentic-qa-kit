@@ -82,12 +82,9 @@ item names the roadmap entry that tracks it.
   a commit. That shows a behavior can occur, not how often it does, how the
   desktop app behaves, or how a published artifact behaves (Q01-G06, Q02-G03).
   See [evals/README.md](evals/README.md).
-- **Three stages are not forward-tested on every fixture.** Discovery and
-  sessions ran on all eight Q02 fixtures. `qa-reproduce`, `qa-report` and
-  `qa-backlog-handoff` did not (Q02-G04, a 1.0 must-have).
 - **Adverse conditions are thinly covered.** Dirty worktrees, missing
   runtimes, flaky tests, generated code, external services and permission
-  denial each appear in at most one fixture (M3, a 1.0 must-have).
+  denial were each run once, on small synthetic repositories (Q02-G03).
 - **Codex is supported but less evidenced.** The Codex lane's observations are
   inconclusive on provenance (Q10).
 - **Antigravity is validated but not exercised.** `agy plugin validate .`

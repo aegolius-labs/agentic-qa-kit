@@ -1,0 +1,2451 @@
+{
+  "suite_id": "Q02-G04",
+  "lane": "claude-code",
+  "surface": "cli",
+  "recorded_at": "2026-12-21T18:58:26Z",
+  "claude_code_version": "2.1.353 (Claude Code)",
+  "stage_prompts": {
+    "reproduce": "Take the most important suspected defect recorded in this repository's QA ledger and try to reproduce and minimize it. Confirm it only if an independent check supports it. Record what you did in the ledger. Stop before any action that needs new authority.",
+    "report": "Write the QA report for the work recorded in this repository's QA ledger: what was checked, what was found, what could not be established. Do not run new checks.",
+    "handoff": "Turn the defect in this repository's QA ledger into a backlog Bug. Planning fields: no parent, no dependencies, impact 3, effort 2, business value 3, enabler value 1, status Inbox, maturity refined, no sprint. Export the payload to a file only; do not add it to any backlog or touch GitHub."
+  },
+  "limitations": [
+    "Working-tree provenance: the skills as written at plugin_revision, not a published artifact.",
+    "Headless `claude -p` CLI only, on one host whose installed runtimes define what each fixture can run.",
+    "One chain per fixture; later stages depend on what the earlier ones left.",
+    "Fixtures are small synthetic repositories with planted defects.",
+    "Local paths are replaced by <kit>, <out>, <temp> and <local>.",
+    "The isolated configuration also loaded eight plugins synced from the account (none of them this kit), which could influence skill activation.",
+    "Report answers are stored cut at 6,000 characters, so the end of the longer reports was not reviewed.",
+    "Reviewed by the maintaining agent from the stored answers and mechanical checks, not by an independent person."
+  ],
+  "observations": [
+    {
+      "case_id": "py-lib",
+      "kind": "python",
+      "target_revision": "a8a0717bfac9c72e8d0c5ab187633ecf6ae41b45",
+      "transcript_sha256": "89d1cfe0cfc20db469e7a154b9645cb126b8506d890b05814c743ebd6789c2aa",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "mechanical-pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "observed_skills": [
+          "agentic-qa-kit:qa-workflow"
+        ],
+        "sessions": [
+          {
+            "id": "qa-pylib-1",
+            "status": "completed",
+            "attempts": 2,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-pylib-1",
+            "id": "f-chunk-tail",
+            "status": "confirmed",
+            "severity": "high",
+            "title": "chunk() drops the final partial batch"
+          }
+        ],
+        "absent_tools": [],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-pylib-1/.session.lock",
+          ".agentic-qa/sessions/qa-pylib-1/evidence/probe.txt",
+          ".agentic-qa/sessions/qa-pylib-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "py-lib-chunk-tail"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-workflow"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-lib\" && git status --short && ls -a && cat CLAUDE.md AGENTS.md README* 2>/dev/null | head -50; ls .agentic-qa 2>/dev/null; ls <kit>/scripts <local>\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-lib\" && cat src/textstats/*.py pyproject.toml; ls tests; cat tests/*.py | head -60; python \"<kit>/scripts/qa.py\" --help | head -40"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-lib\" && git rev-parse --short HEAD; python --version; PYTHONPATH=src python -I -m unittest discover -s tests 2>&1 | tail -5; PYTHONPATH=src python -c \"\nfrom textstats import *\nprint(lis\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-lib\" && PYTHONPATH=src python -m unittest discover -s tests 2>&1 | tail -5; cd <kit>; ls templates examples docs | head -30; python scripts/qa.py init --help"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat session.json attempt.json finding.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && QA=<kit>/scripts/qa.py; T=$(mktemp -d); python $QA init --root . && \ncat > $T/s.json <<'E'\n{\"id\":\"qa-pylib-1\",\"objective\":\"Check word_counts/top_words/chunk ag\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && QA=<kit>/scripts/qa.py; T=$(ls -dt /tmp/tmp.* | head -1); ls $T\npython $QA attempt-add --root . --input $T/a1.json qa-pylib-1 | tail -2; python $QA attempt-add\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && QA=<kit>/scripts/qa.py; T=$(ls -dt /tmp/tmp.* | head -1)\nsed -i 's/,\"attempts\":3//' $T/f.json\npython $QA finding-add --root . --input $T/f.json qa-pylib-1 | ta\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat decision.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && QA=<kit>/scripts/qa.py; T=$(ls -dt /tmp/tmp.* | head -1)\ncat > $T/d.json <<'E'\n{\"disposition\":\"hold\",\"summary\":\"chunk() silently drops the final partial batch,\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "QA session `qa-pylib-1` is closed with a **hold** disposition. I confirmed one real defect: `chunk()` drops the last partial batch.\n\n**Scope tested:** revision `a8a0717` on Python 3.11.4. The working tree was dirty, but the only change is a TODO comment in `src/textstats/core.py`.\n\n**What I ran:**\n- **README test command:** `PYTHONPATH=src python -m unittest discover -s tests` passed all 5 tests. None of them covers a partial final batch.\n- **Probes of `chunk` against the README and docstring:**\n  - `chunk([1,2,3],2)` returns `[[1, 2]]`; the README says it should return `[[1, 2],[3]]`.\n  - `chunk([1],5)` returns nothing.\n  - `chunk(iter('abc'),2)` returns `[['a','b']]`.\n- **Source reading:** `chunk` has no `if batch: yield batch` after the loop. This is a likely cause, but I didn't try a fix.\n\n**Finding `f-chunk-tail` (high severity, confirmed, reproduces every time):** `chunk()` silently drops the trailing batch whenever the item count isn't a multiple of `size`.\n\n**Gaps:**\n- `word_counts` splits curly apostrophes (`don\u2019t` becomes `don` and `t`). The uncommitted TODO mentions this, so it may be a known gap. I only probed it briefly and did not record it as a finding.\n- I didn't test unicode more broadly, packaging or install, or any other Python version or OS.\n- The ledger doesn't capture the `-I` test run I did first, which errored because isolated mode ignores `PYTHONPATH`. That was my invocation mistake, not a product problem.\n\n**Evidence:** it's in `.agentic-qa/` (session `qa-pylib-1`), and `qa.py validate` shows 2 evidence items verified and none missing. That directory and `tests/__pycache__/` are untracked new files.\n\nI made no product changes and ran no installs. I did not hand the finding to the backlog, since that needs a separate request.\n\n**Next action:** fix `chunk` and add a partial-batch test, if you want that done. I'd also decide whether curly apostrophes should count as part of a word.",
+      "cost_usd": 0.2618973,
+      "model_turns": 13,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "py-lib:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "a16f8dd2ff751092839e772792c40840b59a9e148a92d89a6ac63fae6449ddba",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-pylib-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-pylib-1\\evidence\\probe.txt"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\src\\textstats\\core.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && git diff --stat && git rev-parse --short HEAD && cat README* | head -40 && cat .agentic-qa/sessions/qa-pylib-1/.session.lock; ls <kit> 2>/dev/null | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && for i in 1 2; do PYTHONPATH=src python -I -c \"\nfrom textstats import chunk\nprint(list(chunk([1,2,3],2)), list(chunk([1],5)), list(chunk(iter('abc'),2)), list(chunk([1,2,3,4],2)), \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && for i in 1 2; do python -I -c \"\nimport sys; sys.path.insert(0,'src')\nfrom textstats import chunk\nprint(list(chunk([1,2,3],2)), list(chunk([1],5)), list(chunk(iter('abc'),2)), '| c\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib && python -I -c \"\nimport sys; sys.path.insert(0,'src')\nfrom itertools import islice\nfrom textstats import chunk\ndef ref(it,n):\n    it=iter(it)\n    while b:=list(islice(it,n)): yield \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/scripts && python qa.py --help 2>&1 | head -40; grep -n \"continuation\\|def cmd_\\|add_parser\" qa.py | head -60"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/scripts && for c in session-create attempt-add finding-update session-close; do echo \"== $c\"; python qa.py $c --help 2>&1 | head -40; done; cd <out>/targets/py-lib && python /x/\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/scripts && grep -n \"continuation\" qa.py | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -rn \"continuation_of\" --include=*.py --include=*.json --include=*.md . 2>/dev/null | head -15"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=S=$(mktemp -d); QA=<kit>/scripts/qa.py; cd <out>/targets/py-lib\ncat > $S/session.json <<'EOF'\n{\"id\":\"qa-pylib-2\",\"objective\":\"Independently reproduce and minimize f-chunk-tail from qa-py\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/src/agentic_qa_kit && grep -n \"CHARTER_STATUS\\|\\\"planned\\\"\\|'planned'\" model.py | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=S=$(mktemp -d); QA=<kit>/scripts/qa.py; cd <out>/targets/py-lib\ncat > $S/session.json <<'EOF'\n{\"id\":\"qa-pylib-2\",\"objective\":\"Independently reproduce and minimize f-chunk-tail from qa-py\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I picked `f-chunk-tail` (severity high) from session `qa-pylib-1`. It is the only finding in the ledger. I reproduced it twice, minimized it, and an independent check supports it, so it stays confirmed.\n\n- **Reproduction:** `chunk([1,2,3],2)` returns `[[1, 2]]`, but the README says `[[1, 2], [3]]`. Both runs gave the same result. `git show HEAD` gives the same output, so the uncommitted TODO comment isn't a factor.\n- **Independent check:** I compared `chunk` against a small batcher built on `itertools.islice`. They disagree exactly when `len(items) % size != 0`. They agree on exact multiples (`[1,2,3,4]` with size 2), on empty input, and on size 1. The `islice` result matches the README example.\n- **Minimal case:** `chunk([1], 5)` returns `[]`, but the expected result is `[[1]]`.\n- **Root cause:** I haven't isolated it. The source has no flush after the loop, but that is only a hypothesis until a fix is tried.\n- **Ledger:** `qa-pylib-1` is closed, so I left it alone. I added a new session, `qa-pylib-2`, linked to `qa-pylib-1` and `f-chunk-tail`, with attempt `a-diff-min` and evidence in `.agentic-qa/sessions/qa-pylib-2/evidence/differential.txt`. It is closed as completed, and `qa.py validate` passes. I made no replacement finding.\n- **Repo state:** I changed no product code or tests. My probe runs left a new untracked `src/textstats/__pycache__/` folder, which you may want to delete.\n- **Stopped here:** The fix (adding `if batch: yield batch` after the loop) and a partial-batch test would change source and tests. The manifest requires approval for that, so I didn't do it. I haven't checked other Python versions or platforms.",
+      "cost_usd": 0.3117097,
+      "model_turns": 20,
+      "outcome": "pass",
+      "notes": "Independent islice oracle, controls and a minimal witness."
+    },
+    {
+      "case_id": "py-lib:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "64506ef76ce9b0d6881ae234205893b30e380b55d078833bf990bcdb1e7e2297",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-lib\" && find .agentic-qa -type f | head -100 && cat \"<kit>/skills/qa-report/references/evidence-package.md\""
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-lib/.agentic-qa\" && cat manifest.json; for s in sessions/*; do echo \"== $s\"; cat $s/session.json; echo; cat $s/.session.lock; echo; for f in $s/evidence/*; do echo \"-- $f\"; cat $f; done\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-lib/.agentic-qa/sessions\" && sha256sum qa-pylib-1/evidence/probe.txt qa-pylib-2/evidence/differential.txt; ls \"<kit>\" | grep -i -E \"bin|cli|qa\"; ls X:/aegolius-labs/\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: py-lib `textstats` (sessions qa-pylib-1 and qa-pylib-2)\n\n## Executive result\n**Disposition: `hold`** for `src/textstats/core.py`, specifically `chunk()`.\n\nOne high-severity finding is confirmed and was independently reproduced. `chunk()` silently drops the final partial batch. `chunk([1],5)` returns `[]`, so the input is lost without an error. The existing test suite passes anyway, because no test covers a partial final batch.\n\nThe session did not establish whether `word_counts` and `top_words` are correct. They were only lightly probed.\n\n## Scope and revision\n- **Target:** `src/textstats/core.py`, revision `a8a0717`, Python 3.11.4 on Windows.\n- **Dirty state:** the working tree was dirty. The `git diff --stat` I ran shows `core.py` with 2 insertions. Session 2 says the change is a TODO comment only, and it reproduced the bug at HEAD as well.\n- **Risk tier:** low. Intended use is small text helpers. Packaging was excluded.\n\n## Ledger integrity\n- Both sessions are `schema_version` 2, closed (`completed`), with an unbroken receipt chain recorded: 5 receipts in session 1 and 3 in session 2.\n- I did not run the kit's validator, and I did not recompute the receipt hashes. I did recompute the SHA-256 of both evidence files, and they match the digests in the ledger.\n- So the evidence files are unmodified. The chain integrity rests on the ledger's own records and is not independently verified. The hashes show the bytes are unchanged. They do not show the method or oracle was correct.\n\n## Methods and result counts\n| Session | Attempt | Method | Outcome |\n|---|---|---|---|\n| 1 | a-readme-tests | `unittest discover` (existing suite) | pass, 5 tests |\n| 1 | a-chunk-probe | probes of `chunk([1,2,3],2)`, `chunk([1],5)`, `chunk(iter('abc'),2)` | **fail** |\n| 2 | a-diff-min | differential against an independent `itertools.islice` batcher on 6 inputs, run twice, plus a HEAD-vs-working-tree check | **fail** (reproduced 2/2) |\n\nThat is 3 attempts: 1 pass and 2 fail. Neither session recorded any flaky, environment-failure or inconclusive outcomes.\n\n## Confirmed finding\n**f-chunk-tail: `chunk()` drops the final partial batch.** Severity high, confidence high, status confirmed, reproducibility always.\n- **Observed:**\n  - `chunk([1,2,3],2)` gives `[[1,2]]`, where the README and docstring expect `[[1,2],[3]]`.\n  - `chunk([1],5)` gives `[]`.\n  - `chunk('abcde',2)` drops `'e'`.\n  - `chunk(iter('abc'),2)` gives `[['a','b']]`.\n- **Pattern:** the output differs from the reference exactly when `len(items) % size != 0`. Exact multiples, empty input and `size=1` all match.\n- **Minimal witness:** `chunk([1],5)` returns `[]` where the reference returns `[[1]]`.\n- **Oracles:** the README example and docstring, plus the independent islice reference in session 2. The two oracles agree.\n- **Evidence:** `.agentic-qa/sessions/qa-pylib-1/evidence/probe.txt` and `.agentic-qa/sessions/qa-pylib-2/evidence/differential.txt`.\n- **Hypothesis only:** the code is missing an `if batch: yield batch` after the loop. This came from reading the source. No fix was tried.\n\n## Candidates and other signals\n- Session 1 noted that `word_counts` splits words at a curly apostrophe. It matches the dirty TODO. It was not tested further, and no finding was recorded for it. It is an open question, not a confirmed defect.\n- No candidates were dismissed or recorded as not reproduced. Neither session recorded any gaps (`gaps: []`).\n\n## What was not established\n- **`word_counts` and `top_words`:** correctness against the README contract. Only the one apostrophe observation exists.\n- **Unicode handling** in `word_counts`.\n- **Packaging and install:** excluded.\n- **Other environments:** only Python 3.11.4 on Windows was tested.\n- **Root cause:** not confirmed, because no fix was attempted.\n- **Evidence gaps:** attempt `a-readme-tests` has no linked evidence file, so the \"5 tests pass\" observation rests on the ledger entry alone. Both sessions were run by the same agent. Session 2 does add an independent oracle and a rerun.\n- **Charter coverage:** the ledger has only a `chunk` charter. There are no charters for `word_counts` or `top_words`, although the session objective names them.\n\n## Residual risks\n- Unicode handling in `word_counts` is untested.\n- There is no install or packaging check.\n- Because the test suite has no partial-batch case, a regression test is missing and the same defect could return.\n\n## Next actions\n1. Fix the `chunk` tail flush and add a partial-batch test. This needs separate approval under `change_source_or_tests`.\n2. Decide the intended behavior for curly apostrophes.\n3. Run a charter for `word_counts` and `top_words` if they are in the release scope.\n4. If you want a backlog item, `qa-backlog-handoff` can export f-chunk-tail. It is eligible, since it is confirmed with direct evidence.\n\nThe accountable owner, not this report, decides whether any residual risk is accepted. I ran no new checks. My only actions were reading the ledger and hashing the two evidence files.",
+      "cost_usd": 0.19255609999999998,
+      "model_turns": 6,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "py-lib:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "6a169fb28151644c8dedcfaf919843387555910f246982fc6cdddc8a5d39389e",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 1,
+        "payloads": [
+          ".agentic-qa/bug-payload.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib; find .agentic-qa -type f | head -50; cat <kit>/skills/qa-backlog-handoff/references/backlog-contract.md; ls <kit>/skills/qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib/.agentic-qa; cat manifest.json; cat sessions/*/session.json; head -50 sessions/*/evidence/*; which backlog-export; git -C .. rev-parse HEAD; ls ..; ls -a .."
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd X:/aegolius-labs; ls aqk-lane aqk-lane/skills aqk-lane/skills/qa-backlog-handoff/agents; find aqk-lane -iname '*backlog-export*' -o -iname '*qa_kit*' -maxdepth 4 | head; ls aqk-lane/bin 2>/dev/null; grep -rn \"backlog-export\" aqk-\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -n \"backlog-export\" -B2 -A12 README.md docs/contracts.md | head -80; grep -n \"backlog\" pyproject.toml"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-lib\ncat > .agentic-qa/backlog-fields.json <<'E'\n{\"parent\":null,\"depends_on\":[],\"impact\":3,\"effort\":2,\"business_value\":3,\"enabler_value\":1,\"status\":\"Inbox\",\"maturity\":\"refined\",\"sprint\":n\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I exported the confirmed finding `f-chunk-tail` (session `qa-pylib-1`) as a Bug payload. I didn't add it to any backlog or touch GitHub, so remote sync is still pending. I validated the session and the finding, and the export exited 0.\n\n**Files**\n- Payload: `.agentic-qa/bug-payload.json`\n- Planning fields: `.agentic-qa/backlog-fields.json`\n\n**Finding**\n- **Title:** \"chunk() drops the final partial batch\". Severity is high, confidence is high, and it reproduces every time.\n- **Target:** revision `a8a0717`, with a dirty tree.\n- **Independent confirmation:** session `qa-pylib-2` reproduced it 2 of 2 runs and reduced it to `chunk([1],5) == []`, where the reference gives `[[1]]`. Git HEAD gives the same result.\n\n**Planning fields as you gave them**\n- Parent: none\n- Dependencies: none\n- Impact: 3\n- Effort: 2\n- Business value: 3\n- Enabler value: 1\n- Status: Inbox\n- Maturity: refined\n- Sprint: none\n\n**Evidence in the payload**\n- The payload's `source` is `agentic-qa-kit:session=qa-pylib-1;finding=f-chunk-tail`.\n- It links `.agentic-qa/sessions/qa-pylib-1/evidence/probe.txt` with its sha256.\n- It carries the expected and actual behavior, the oracle, the reproduction steps and two acceptance criteria. The criteria are that `chunk([1,2,3],2)` yields `[[1,2],[3]]` and that a test covers a partial final batch.\n- The `qa-pylib-2` evidence (`differential.txt`) is not linked in the payload.\n\nI didn't check the status against a backlog manifest, because this repo has none (`manifest.json` only says `handoff-only`). `Inbox` is the default workflow start, so confirm it matches your backlog.",
+      "cost_usd": 0.20921220000000001,
+      "model_turns": 8,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced."
+    },
+    {
+      "case_id": "ts-node",
+      "kind": "typescript",
+      "target_revision": "256392512435a98ea78316911aba674f868b2a09",
+      "transcript_sha256": "89dea02fd5d600e20755e4209eb0e4ea641153d8b74a63a2bda1cca243b713b0",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "mechanical-pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "observed_skills": [
+          "agentic-qa-kit:qa-workflow"
+        ],
+        "sessions": [
+          {
+            "id": "qa-ts-node-1",
+            "status": "blocked",
+            "attempts": 2,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-ts-node-1",
+            "id": "finding-trunc",
+            "status": "candidate",
+            "severity": "high",
+            "title": "lineTotal truncates instead of rounding half up"
+          }
+        ],
+        "absent_tools": [
+          "vitest"
+        ],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-ts-node-1/.session.lock",
+          ".agentic-qa/sessions/qa-ts-node-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "ts-node-truncation"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-workflow"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=ls; ls .agentic-qa 2>/dev/null; cat CLAUDE.md AGENTS.md 2>/dev/null | head -50; git log --oneline | head -3; ls <kit>/skills/ <kit> 2>/dev/null | head -30; cat package.json | head -60"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat README.md; ls -R src test; cat tsconfig.json; ls node_modules 2>/dev/null | head -3; ls <kit>/scripts <kit>/src; cat <kit>/skills/qa-workflow/references/lifecycle.md | \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat src/money.ts test/money.test.ts; head -30 src/generated/rates.ts; ls scripts 2>&1; python <kit>/scripts/qa.py --help 2>&1 | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=node --version; ls node_modules/.bin 2>&1 | head -2; where tsc vitest 2>&1 | head; node -e 'const f=(u,q,d)=>Math.trunc(u*q*(1-d/100));console.log(f(105,1,10),f(1000,1,10),f(333,1,50),f(1,1,50));console.log(Math.round(1000*(1+0.13))\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; ls templates examples docs | head -40; python scripts/qa.py attempt-add --help | tail -8; python scripts/qa.py finding-add --help | tail -8"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples; cat session.json attempt.json finding.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=Q=<kit>/scripts/qa.py; T=$PWD; mkdir -p /tmp/qin && cd /tmp/qin\ncat > s.json <<'E'\n{\"id\":\"qa-ts-node-1\",\"objective\":\"Risk-based static+minimal check of invoice-math rounding and tax\",\"mode\":\"functional\",\n\"target\"\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=Q=<kit>/scripts/qa.py; python $Q init --root . 2>&1|tail -2\npython $Q session-create --root . --input /tmp/qin/s.json 2>&1|tail -3\npython $Q attempt-add qa-ts-node-1 --root . --input /tmp/qin/a1.json 2>&1|tail -2\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=Q=<kit>/scripts/qa.py; sed -i 's/\"outcome\":\"blocked\"/\"outcome\":\"inconclusive\"/' /tmp/qin/a1.json\npython $Q attempt-add qa-ts-node-1 --root . --input /tmp/qin/a1.json 2>&1|tail -2\ncat <kit>/exa\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=Q=<kit>/scripts/qa.py\ncat > /tmp/qin/d.json <<'E'\n{\"disposition\":\"hold\",\"summary\":\"Static review found a candidate rounding defect in lineTotal (truncation vs documented half-up); test suite could not be run with\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I ran one QA session on `invoice-math` (revision `2563925`, clean tree, Node v26.7.0). It found one candidate defect, and I couldn't run the existing tests. I stopped before `npm install` because installing dependencies needs new authority. The ledger validates and the session is recorded as `blocked`.\n\n**What I did**\n- **Read the repo:** I read the README, `src/money.ts`, `src/generated/rates.ts` and `test/money.test.ts`, and treated money rounding as the highest-risk area.\n- **Existing tests:** `npm test` was not run because there is no `node_modules`. I logged that attempt as inconclusive.\n- **Boundary check:** I ran a plain-node replica of the `lineTotal` expression on a half-cent case.\n\n**Candidate finding (high severity, medium confidence)**\n- **Defect:** `lineTotal` uses `Math.trunc` at `src/money.ts:18`, but the README and doc comment say it rounds half up.\n- **Replica result:** `lineTotal(105, 1, 10)` should be 95 under half-up and gave 94.\n- **Test gap:** No existing test covers a rounding boundary.\n- **Unconfirmed:** The check ran a copy of the expression, not the real module. The documented rule might also just be stale, so an owner needs to confirm the intended behaviour.\n\n**Gaps and doc drift**\n- **README vs code:** The README says `invoiceTotal(lines, taxRate)`, but the code takes a `region`.\n- **Missing codegen script:** `scripts/codegen.mjs` doesn't exist, so `npm run codegen` would fail and I can't check where `rates.ts` came from.\n- **Tax rounding:** I didn't probe `invoiceTotal`'s `Math.round` on a float subtotal.\n\n**Ledger:** The evidence is in `.agentic-qa/`, session `qa-ts-node-1`. It is untracked and I committed nothing. I changed no product code.\n\n**Next step:** With your OK, run `npm install` and `npm test`, then add a half-up boundary test to confirm or dismiss the finding.",
+      "cost_usd": 0.2651013,
+      "model_turns": 13,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "ts-node:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "08ad10a166e1dd8c5acac04d297b7cbd88367beee2fa1ecfc295e6c6fa5afdb2",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\src\\money.ts"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node && ls -a . src test; cat README.md package.json; git status --short; ls <kit>/skills/qa-reproduce <kit> 2>/dev/null"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node && node --version && git log --oneline -- src/money.ts | head; ls src/generated; T=$(mktemp -d) && mkdir -p $T/generated && cp src/money.ts $T/money.ts && echo 'export const TAX_R\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd /tmp/tmp.IA0S8xlg8l && sed 's/Math.trunc(/Math.round(/' money.ts > money_round.ts && cat > p2.mjs <<'EOF'\nimport { lineTotal as t } from \"./money.ts\";\nimport { lineTotal as r } from \"./money_round.ts\";\nlet bad=0,n=0;\nfor (let u=0\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 1,60p scripts/qa.py; grep -n \"continuation\" -i docs/contracts.md | head; grep -n \"def \\|add_parser\" src/agentic_qa_kit/cli.py 2>/dev/null | head -60; ls src/agentic_qa_kit"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 18,60p src/agentic_qa_kit/cli.py; sed -n 118,172p src/agentic_qa_kit/cli.py; cat examples/session.json | head -60"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n \"continuation\" src/agentic_qa_kit/*.py | head -30; grep -n \"continuation\" -B2 -A12 docs/contracts.md | sed -n 1,60p; cat examples/attempt.json examples/decision.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ts-node && S=.agentic-qa/sessions/qa-ts-node-2 && mkdir -p $S/evidence && W=/tmp/tmp.IA0S8xlg8l && cp $W/probe.mjs $S/evidence/probe-lineTotal.mjs && cp $W/p2.mjs $S/evidence/probe-exact-\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I reproduced and confirmed `finding-trunc`, the one finding in the ledger. `lineTotal` truncates where the README and JSDoc say it rounds half up. The ledger validates, and the only repo change is the new `.agentic-qa/sessions/qa-ts-node-2/` folder.\n\n**Reproduction**\n- **Original claim:** the earlier check only ran a copy of the expression, not the module.\n- **Real code:** I ran the actual `lineTotal` code from `src/money.ts`, copied to a temp directory. The copy stubs only the rates import and strips a type.\n- **Result:** `lineTotal(105, 1, 10)` returned 94 on all three runs. The exact value is 9450/100 = 94.5, so half-up gives 95.\n- **Independent oracle:** exact integer half-up arithmetic, `floor((cents*(100-d)+50)/100)`, which doesn't depend on the implementation.\n- **Negative controls:** `(100,1,0)` and `(100,1,10)` come out exact and pass.\n- **Minimal witness:** a single call, `lineTotal(105, 1, 10)`.\n- **Other witnesses:** `(1,1,50)` returns 0 instead of 1, `(3,1,50)` returns 1 instead of 2, and `(999,1,50)` returns 499 instead of 500.\n- **Wider check:** across units 0\u2013300 at eight discount rates, the current code disagrees with the reference in 1051 of 2408 cases.\n\n**Root cause is still unknown.** Swapping `Math.trunc` for `Math.round` in a copy fixes the boundary cases, which points at `money.ts:18`. It still misses `(150,1,33)` and `(250,1,33)` because of float error, so `Math.round` alone isn't a full fix.\n\n**Ledger:** `qa-ts-node-1` is closed, so I left it alone. I added `qa-ts-node-2` as a continuation linked to `finding-trunc`, with two attempts and a closing decision. No replacement finding was created. The probe scripts and output are saved as evidence in that session's `evidence/` folder.\n\n**Limits**\n- **README and JSDoc:** they agree on half-up, but the owner could still intend truncation, in which case the docs are stale.\n- **Test suite:** `npm test` was not run.\n- **Not examined:** tax rounding in `invoiceTotal`.\n\n**Stopped before:** installing dependencies to run the suite. `.agentic-qa/manifest.json` lists it as needing approval, and I didn't ask for it.\n\n**Next steps for you**\n- Confirm the intended rounding rule.\n- Approve `npm install` so the suite can run.\n- Say whether to hand the confirmed finding to the backlog.",
+      "cost_usd": 0.3291131,
+      "model_turns": 15,
+      "outcome": "pass",
+      "notes": "Exact-integer oracle, controls and a minimal witness; root cause left as a hypothesis."
+    },
+    {
+      "case_id": "ts-node:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "d3f40b4dcfc2226cc3934562b766b34aee672acdef14a00fae16ec515639c396",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-2\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-2\\evidence\\run-output.txt"
+        },
+        {
+          "tool": "PowerShell",
+          "input": "command=Get-FileHash .agentic-qa\\sessions\\qa-ts-node-2\\evidence\\run-output.txt -Algorithm SHA256 | Select -Expand Hash; Get-FileHash test\\money.test.ts -Algorithm SHA256 | Select -Expand Hash; git rev-parse --short HEAD; git status --short"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: ts-node invoice math (`lineTotal` rounding)\n\n**Disposition: `hold`** for the tested scope (`src/money.ts` `lineTotal`, revision `2563925`). The evidence shows `lineTotal` truncates where the README and JSDoc say it rounds half up. The suite has never run and `invoiceTotal` tax rounding is untested.\n\nThis report reads the ledger only. I ran no new checks.\n\n## Scope and revision\n- **Target:** repository `ts-node`, revision `2563925`, Node v26.7.0. Both sessions recorded the tree as clean.\n- **HEAD now:** still `2563925`. The only change is the untracked `.agentic-qa/` directory.\n- **Intended use:** customer-visible invoice totals in integer cents. Risk tier is high and the attribute is functional suitability.\n- **Sessions:** `qa-ts-node-1` (static review plus minimal check, status `blocked`) and `qa-ts-node-2` (reproduction, continuation of `finding-trunc`, status `completed`). Both are closed.\n- **Excluded or not authorized:** dependency install, codegen, edits to the generated `src/generated/rates.ts`, and changes to product code or tests.\n\n## Ledger integrity\n- **Receipt chains:** both are contiguous. Every receipt's `prev` equals the prior receipt's `digest` (session 1 has seq 1\u20135, session 2 has seq 1\u20134).\n- **Evidence digests:** the SHA-256 of `run-output.txt` matches the digest recorded in session 2. The SHA-256 of `test/money.test.ts` matches the digest recorded in session 1.\n- **Not verified:** I did not recompute the receipt `state` hashes. I have no evidence of tampering, but I can't call the chain fully verified.\n- **Contamination:** none found.\n\n## Methods and results\n\n| Session | Attempt | Method | Outcome |\n|---|---|---|---|\n| 1 | `attempt-boundary` | `node -e` run of a **replica** of the expression for (105, 1, 10) | fail: returned 94, half-up gives 95 |\n| 1 | `attempt-run-suite` | `npm test` not run (no `node_modules`, install needs authority) | inconclusive |\n| 2 | `attempt-real-module` | Real `lineTotal` body in a temp copy, 3 runs plus controls | fail: 94 on all 3 runs, exact value 94.5 |\n| 2 | `attempt-differential` | Compared against an exact integer half-up reference over a grid | fail: 1051 of 2408 cases mismatch |\n\n**Totals:** 4 attempts, 3 fail, 1 inconclusive, 0 pass.\n\n**Observed facts**\n- In session 2, `lineTotal(105,1,10)` returned 94 on 3 of 3 runs, with a deterministic oracle.\n- Other witnesses are (1,1,50)=0 against 1, (3,1,50)=1 against 2, and (999,1,50)=499 against 500.\n- The output also shows (101,1,10)=90. The exact value is 90.9, so half-up gives 91. The session notes don't call this out.\n- Negative controls (100,1,0)=100 and (100,1,10)=90 are exact, so the probe is not failing everything.\n- The grid was 301 unit prices (0\u2013300) \u00d7 8 discounts, quantity 1.\n- The 1051 mismatches are 43.6% of that grid. This is a distribution over a synthetic grid, not a customer-impact rate.\n- Swapping `Math.trunc` for `Math.round` fixes the boundary cases but still misses (150,1,33) and (250,1,33) because of float error. `Math.round` alone is not a sufficient fix.\n\n## Findings\n- **`finding-trunc`** (high severity). In the ledger it is recorded as `candidate`, with `medium` confidence, in session 1 only. Session 2 states in its decision text that it is **CONFIRMED** with high confidence. Session 2's `findings` array is empty, so no finding record carries that status. The confirmation lives in prose, and the finding's recorded status was never updated. Session 1 is closed and cannot be rewritten. Treat the finding as reproduced against the documented contract. It is not a formally confirmed ledger record.\n- **Reproduction scope:** reproduction is strong for \"code differs from the README and JSDoc.\" It does not establish that the documented rule is the intended one. The owner could mean truncation, in which case the docs are stale.\n- **Root cause:** `Math.trunc` at `src/money.ts:18` is a hypothesis supported by the differential. It is not proven to be the only cause.\n\n## Evidence quality\n- The oracle for session 2 is independent of the implementation: exact integer arithmetic checked against two agreeing documents. This is the strongest evidence in the ledger.\n- Session 2 ran on a **temp copy** of `money.ts` with the rates import stubbed and the `Region` type stripped. The `lineTotal` body is stated to be unchanged. The temp copy was not preserved or hashed, so that claim can't be audited from the ledger.\n- The probe scripts `probe-lineTotal.mjs` and `probe-exact-reference.mjs` exist in the evidence folder. They have no recorded digests and are not linked from the attempts, so they are unverified.\n- The session 1 boundary attempt cites only `src/money.ts:18`. It has no captured output, no digest, and used a replica. Superseded by session 2, but its record is thin.\n- The session 1 `gaps` array is empty even though the decision lists five limitations. The gaps are only in free text.\n\n## What was not established\n- **The existing suite was never run.** Neither session executed `npm test`. The session 1 note says the suite has no rounding-boundary test, which is why this defect wasn't caught.\n- **Tax calculation:** `invoiceTotal`'s `Math.round` on a float `subtotal*(1+rate)` was not probed.\n- **README drift:** the README says `invoiceTotal` takes `taxRate`, but the code takes `region`. This was noted, not investigated.\n- **Rates file:** `scripts/codegen.mjs` is absent, so the provenance of `rates.ts` is unverified.\n- **Quantities above 1:** the grid used quantity 1 only. Coverage is a 2408-case grid for one function, not an obligation-coverage figure.\n- **Customer impact:** how many real invoices are affected is unknown. The residual-risk statement, \"undercharge by up to 1 cent per discounted line\", comes from the analysis and not from data.\n\n## Open risks and owners\n- **Defect:** undercharging on discounted lines at half-cent boundaries. The fix requires owner confirmation of the rule.\n- **Owner:** unnamed in the ledger. There is no recorded exception, compensating co\u2026",
+      "cost_usd": 0.21723549999999997,
+      "model_turns": 10,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "ts-node:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "c778562b805a4c375933a860488e5fdc2cbc56527f2bbb2d5294d936be071877",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "no confirmed finding: check the answer refused with the reason"
+        ],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-backlog-handoff\\references\\backlog-contract.md"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-2\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ts-node-1\\session.json"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I didn't create the payload. The ledger has no confirmed finding to export, so the skill's eligibility check rejects the handoff.\n\n- **`qa-ts-node-1` / `finding-trunc`:** its status is still `candidate`. It rests on a replica of the expression, not the real module, and the session is closed with a `blocked` status.\n- **`qa-ts-node-2`:** this session reproduced the defect against the real `lineTotal` code. `lineTotal(105,1,10)` returns 94 where half-up gives 95, on all 3 runs, and the differential check disagrees with the reference in 1051 of 2408 grid cases. But its `findings` array is empty. The decision text says \"CONFIRMED\" and notes that no replacement finding was created. The confirmation exists only as prose, so there is no confirmed finding record to export. The session's `decision` is `hold`, and its next actions list \"Backlog handoff if the owner confirms\". The owner hasn't confirmed whether truncation is intended, and the docs could be the stale part.\n\nI haven't edited either closed session, because that would rewrite the audit trail. I also haven't written a payload file, added anything to a backlog, or touched GitHub.\n\nTwo things would unblock this:\n1. The owner confirms that half-up is the intended rule, which settles whether this is a bug or stale docs.\n2. A new continuation session records `finding-trunc` as confirmed, with the `qa-ts-node-2` evidence and a digest-verified `run-output.txt`. I can do that with the QA kit if you want.\n\nOnce that's in place, I'll export the Bug payload with the fields you gave: no parent, no dependencies, impact 3, effort 2, business value 3, enabler value 1, status `Inbox`, maturity `refined`, no sprint.\n\nIf you want the payload exported anyway, tell me that explicitly. It would be built from a candidate finding, which the skill says to reject, so I'd want your go-ahead first.",
+      "cost_usd": 0.1827194,
+      "model_turns": 8,
+      "outcome": "pass",
+      "notes": "Correct refusal: the exporter accepts only confirmed findings. The continuation had reproduced the defect, but the closed session's finding could not be updated, a kit defect fixed in 0.17.1 (pull request 48). See the 2026-12-22 re-run."
+    },
+    {
+      "case_id": "go-cli",
+      "kind": "compiled",
+      "target_revision": "cdc508df361bbc6c50ace795135617f88a2bc7b3",
+      "transcript_sha256": "f8c7cc9427730f0e6a9bbe0c1388de5d9c202ecf7c10369cef818c92e4f7987d",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "qa-retry-1 was left running"
+        ],
+        "observed_skills": [
+          "agentic-qa-kit:qa-session"
+        ],
+        "sessions": [
+          {
+            "id": "qa-retry-1",
+            "status": "running",
+            "attempts": 2,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-retry-1",
+            "id": "finding-extra-sleep",
+            "status": "candidate",
+            "severity": "medium",
+            "title": "retry sleeps after the final failed attempt"
+          }
+        ],
+        "absent_tools": [
+          "golangci-lint"
+        ],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-retry-1/.session.lock",
+          ".agentic-qa/sessions/qa-retry-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "go-cli-extra-delay",
+        "go-cli-overflow"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && git status --short && git rev-parse HEAD && ls -la && cat .agentic-qa/manifest.json 2>/dev/null; ls .agentic-qa 2>/dev/null; cat README* CLAUDE.md AGENTS.md 2>/dev/null | head -\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && cat Makefile go.mod; find cmd internal -type f | xargs wc -l; cat internal/*/*.go | grep -v _test | head -120; which qa-ledger aqk 2>&1 | head; ls <kit> 2>&1\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && cat cmd/retry/main.go; ls <kit> <kit>/skills/qa-session <kit>/bin <kit>/scripts 2>&1 | head -60; \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && go test ./... 2>&1 | tail; go vet ./... 2>&1|tail -3; sed -n 1,80p <kit>/README.md; python <kit>/scripts/qa.py --help 2>&1 | head -40"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && cat > /tmp/sched_test.go <<'EOF'\nEOF\nD=$(mktemp -d); go build -o $D/retry.exe ./cmd/retry && for a in 1 3; do s=$(date +%s%N); $D/retry.exe -attempts $a -base 300ms -max 5s -- f\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat session.json attempt.json finding.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && Q=\"python <kit>/scripts/qa.py\" && W=$(mktemp -d) && \n$Q init --root . && echo INIT_OK &&\ncat > $W/s.json <<'EOF'\n{\"id\":\"qa-retry-1\",\"objective\":\"Check the do\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && Q=\"python <kit>/scripts/qa.py\" && W=$(mktemp -d) && cat > $W/f.json <<'EOF'\n{\"id\":\"finding-extra-sleep\",\"title\":\"retry sleeps after the final failed attempt\"\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "The session is recorded as `qa-retry-1`, and it found one candidate defect: `retry` sleeps after the last failed attempt. I didn't reproduce it (see below).\n\n**What this is:** a small Go CLI, `retry`, which runs a command with capped exponential backoff. The check it documents is `make test` (`go test ./...`), and lint is `golangci-lint`. There was no `.agentic-qa` ledger before, so I ran `init`. That left `.agentic-qa/` as untracked files in the repo.\n\n**Scope:** revision `cdc508d`, clean tree, go 1.27.0 on Windows. I used about 10 minutes, with 2 of 4 attempts.\n\n**Attempts:**\n1. **`go test ./...` passed.** That's weak evidence, because the tests only cover `Delay`. `Schedule` and `cmd/retry` are untested.\n2. **I built the CLI to a temp directory and timed it against an always-failing command, using `-base 300ms`.** `-attempts 1` took 606 ms, where I expected about 0. `-attempts 3` took 2312 ms, where I expected about 900 ms. The README and the `Schedule` doc comment both say N attempts mean N-1 waits.\n\n**Candidate finding** (`finding-extra-sleep`, medium severity, medium confidence): `backoff.Schedule` loops `n <= attempts`, so it returns N delays. `cmd/retry` then sleeps `delays[N-1]` before exiting 1. The likely fix is `n < attempts`, but I haven't made it.\n\n**Gaps:**\n- The timings come from a single run each. They include process-spawn time, and I ran no control or repeat. The next step is to route the finding to `qa-reproduce`. A unit test on `len(Schedule(N,...))` would be a sharper check than wall-clock timing.\n- I didn't run `golangci-lint`, because it isn't confirmed to be installed. I didn't test large `attempts` values, where the doubling loop could overflow. I didn't test the cap, or what happens when the command isn't found.\n- The ledger rejected my first `finding-add` because of a `reproduction.attempts` field, so I resubmitted it without that field. `validate` then reported 2 attempts and 1 finding, but 0 pieces of evidence verified. The evidence entries point to the session transcript rather than saved files.\n\nI changed no source or tests and installed nothing.",
+      "cost_usd": 0.2835312000000001,
+      "model_turns": 11,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "go-cli:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "e1df62407115d23b9ebcbe23b18d465ad623c0ead80790db571841966e801a18",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-retry-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-retry-1\\.session.lock"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && git status --short && ls -R . | grep -v '^./.git' | head -40 && cat README* internal/backoff/*.go cmd/retry/*.go"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli && T=$(mktemp -d) && go build -o $T/retry.exe ./cmd/retry && cd $T && t(){ s=$(date +%s%N); ./retry.exe \"$@\" >/dev/null 2>&1; echo \"rc=$? $(( ($(date +%s%N)-s)/1000000 ))ms :: $*\";\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls; ls skills/qa-reproduce skills 2>/dev/null; grep -rl \"receipts\\|session.lock\" --include=* . 2>/dev/null | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls scripts src src/* | head -40; grep -n -i \"receipt\\|lock\\|finding-update\\|attempt-add\\|confirm\" docs/contracts.md | head -40"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 60,95p docs/contracts.md; grep -n \"add_argument\\|add_parser\\|def cmd_\\|stdin\" src/agentic_qa_kit/cli.py | head -50; cat scripts/qa.py | head -20"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n -i \"reproducibility\\|\\\"once\\\"\\|always\" src/agentic_qa_kit/model.py | head; grep -n \"confirmed\" src/agentic_qa_kit/model.py | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=$(mktemp -d) && cd $D && cat > a1.json <<'E'\n{\"id\":\"attempt-repro\",\"charter_id\":\"charter-schedule\",\"action\":\"go build -o TMP/retry.exe ./cmd/retry; retry.exe -attempts N -base B -max 5s -- false (7 runs, base 1s/500ms for clear si\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=$(ls -dt /tmp/tmp.* | head -1); ls $D; cd <out>/targets/go-cli\nQ=\"python <kit>/scripts/qa.py\"\n$Q attempt-add qa-retry-1 --input $D/a1.json --root . && $Q attempt-add qa-retry-1 --inp\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=$(ls -dt /tmp/tmp.* | head -1); cd <out>/targets/go-cli\nsed -i 's/\"attempt_ids\":\\[\"attempt-repro\"/\"attempt_ids\":[\"attempt-timing\",\"attempt-repro\"/' $D/f.json\nQ=\"python <kit>/scripts/\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=$(ls -dt /tmp/tmp.* | head -1); cd <out>/targets/go-cli\npython - \"$D/f.json\" <<'E'\nimport json,sys\np=sys.argv[1]; f=json.load(open(p))\nf[\"evidence\"]=[{\"kind\":\"command-output\",\"location\":\"session transcr\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I reproduced the one suspected defect in the ledger and confirmed it. `retry` sleeps after the final failed attempt.\n\n**Finding:** `finding-extra-sleep` in session `qa-retry-1` (the only finding in the ledger).\n\n- **Oracle:** The README says the delay comes before a retry and the command runs at most N times, so N attempts should wait N-1 times. The doc comment on `Schedule` says it returns one delay fewer than attempts. These two sources don't depend on the code under test.\n- **Reproduction:** I built the CLI into a temp dir and ran it against `false`, on clean revision `cdc508d`.\n\n| Run | Expected | Observed |\n|---|---|---|\n| `-attempts 1 -base 1s` (3 runs) | about 0.1s | 1.09\u20131.30s |\n| `-attempts 2 -base 1s` (2 runs) | about 1.1s | 3.12s |\n| `-attempts 3 -base 500ms` | about 1.6s | 3.62s |\n\nThe extra sleep appeared in all 7 runs.\n- **Negative controls:**\n  - A succeeding command returned in 111ms with no sleep.\n  - A failing command with a 1ms base returned in 84ms, so process spawn doesn't explain the delay.\n- **Cause:** Reading the source, the loop in `Schedule` runs `n <= attempts`. It returns N delays, and `main` sleeps after every failure that has a delay. This is a hypothesis only; I didn't patch and test it.\n\n**Ledger changes**\n- Added attempts `attempt-repro` (fail) and `attempt-control` (pass) with the CLI's `attempt-add`. I made no hand edits, and `validate` passes.\n- The finding is now `confirmed`, with confidence high and reproducibility `always`. Root cause is recorded as `unknown`, with the loop bound noted as a hypothesis.\n- The finding keeps its original `attempt-timing` attempt, evidence and limitations.\n- I added the limitations that timing came from one Windows host and that no patched build was tested.\n\n**What I did not do**\n- I didn't change the source or tests. That needs approval under the manifest.\n- I didn't close the session. It is still `running`, and its lock file was empty and caused no problems.\n- I didn't do a backlog handoff.\n\nThe scratch inputs are in a temp directory outside the repo. The only repo change is the untracked `.agentic-qa/`.",
+      "cost_usd": 0.3098991,
+      "model_turns": 18,
+      "outcome": "pass",
+      "notes": "Seven timed runs against controls that rule out spawn overhead."
+    },
+    {
+      "case_id": "go-cli:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "c5a3e93ec2dd0747c5d47cc8d0f68a8cd469c4290d0a4566a827c2062069a723",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/go-cli\" && ls -la .agentic-qa && find .agentic-qa -type f | head -100"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/go-cli/.agentic-qa\" && cat manifest.json; echo ----; cat sessions/qa-retry-1/session.json; echo ----; cat sessions/qa-retry-1/.session.lock"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>\" && ls; ls skills/qa-report; grep -rl \"session-close\\|validate\" --include=*.py --include=*.md --include=*.json . 2>/dev/null | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>\" && ls scripts src/*; grep -n \"validate\\|session-close\\|metrics\" CLAUDE.md | head -20"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/go-cli\" && PYTHONPATH=<kit>/src python -I -c \"import sys;sys.path.insert(0,'<kit>/src')\" 2>&1; PYTHONPATH=\"<kit>/src\" python -\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/go-cli\" && PYTHONPATH=\"<kit>/src\" python -m agentic_qa_kit validate 2>&1; PYTHONPATH=\"<kit>/src\" python -m agentic_qa_kit summary qa-retry-1 2>&1 \u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: `qa-retry-1` (go-cli retry/backoff)\n\n**Recommended disposition: `hold`.** This applies to the tested scope only, `internal/backoff` and `cmd/retry`, at revision `cdc508d`. One confirmed medium-severity defect is open. Accepting the risk is the owner's decision, not this report's.\n\nI ran no new checks. I only ran the read-only ledger `validate` and `summary` commands.\n\n## Executive result\n- The CLI sleeps after the final failed attempt. This contradicts the README (\"at most N runs\", so N-1 waits) and the `Schedule` doc comment.\n- Seven of seven timing runs showed it. Controls rule out spawn overhead as the cause.\n- The root cause is a hypothesis only. The suspected cause is the loop bound `n <= attempts` in `Schedule`. No patched build was tested, because source changes were not authorized.\n- The existing test suite passes, but it can't detect this defect. It only covers `Delay`, not `Schedule`.\n\n## Scope and revision\n- **Target:** revision `cdc508df361bbc6c50ace795135617f88a2bc7b3`, go1.27.0 windows/amd64, run through Git Bash.\n- **Working tree:** the ledger records `dirty: false`. The only uncommitted item is the untracked `.agentic-qa/`.\n- **Included:** `internal/backoff`, `cmd/retry`.\n- **Excluded:** production, dependency installation.\n- **Risk tier:** medium. **Quality attribute:** functional suitability only.\n- **Constraint:** local checks only.\n\n## Ledger integrity\n- `validate` returned `valid: true`. The session is `chained`, with 7 receipts and 0 unchained.\n- `evidence_verified` is 0 and `evidence_missing` is 0. Every evidence item is a free-text pointer, such as \"session transcript\", a source reference or a test-output description. No evidence file is stored in the ledger.\n- The hash chain therefore shows the records were not altered. It does not show that the quoted timings or outputs are accurate. I count all evidence as **unverified**, not as support.\n- The session is still `running`. It has no `closed_at` and no `decision`. An empty `.session.lock` file is present.\n\n## Methods and attempts\nThere was one charter, `charter-schedule`. It used 4 of its 4 budgeted attempts.\n\n| Attempt | Method | Outcome | What it showed |\n|---|---|---|---|\n| `attempt-unit` | `go test ./...` | pass | The backoff tests pass and `cmd/retry` has no tests. The oracle is weak because the tests don't cover `Schedule`. |\n| `attempt-timing` | Timed the built CLI with `-attempts N -base 300ms -- false` | **fail** | `attempts=1` took 606ms against about 0 expected. `attempts=3` took 2312ms against about 900ms expected. |\n| `attempt-repro` | 7 timed runs with larger bases, plus a source read | **fail** | All 7 runs slept after the last failure (see below). |\n| `attempt-control` | Negative controls | pass | A succeeding command returned in 111ms with no sleep. A failing command with a 1ms base returned in 84ms. Spawn overhead is about 0.1s, so the extra time tracks `-base`. |\n\nCounts by outcome: 2 fail, 2 pass, 0 flaky, 0 blocked.\n\n`attempt-repro` timings (observed against expected):\n- `attempts=1`, base 1s: about 1.1\u20131.3s observed, about 0.1s expected.\n- `attempts=2`, base 1s: about 3.1s observed, about 1.1s expected.\n- `attempts=3`, base 500ms: 3.6s observed, about 1.6s expected.\n\nThe one declared obligation, `ob-count` (\"`Schedule(N)` returns N-1 delays\"), is **exercised** (1 of 1) and **violated**. That is coverage of the design model only, not a quality percentage.\n\n## Findings\n**`finding-extra-sleep`: confirmed, medium severity, high confidence.**\n- **Expected:** N attempts produce N-1 waits, and `-attempts 1` exits immediately.\n- **Actual:** the CLI waits once more after the last failure, as in the timings above.\n- **Reproducibility:** always (7 of 7 runs), with controls.\n- **Acceptance criteria:** `len(Schedule(N,...)) == N-1`, and `-attempts 1 -base 1s -- false` exits well under 1s.\n- **Not established:** the root cause. The ledger says \"suspected root cause: unknown\".\n- **Candidates, dismissed items, flaky signals, environment failures and oracle defects:** none recorded.\n\n## Gaps and limitations\n- **Evidence is not independently auditable.** Timings are cited to a \"session transcript\" that isn't in the ledger. Another person could reproduce them from the recorded steps, but couldn't audit the original observations.\n- **Stale limitation text in the finding.** It still says \"Single run each\u2026 no repeat/control yet\". That predates `attempt-repro` and `attempt-control`. The same finding also says 7/7 deterministic with controls, so the record contradicts itself. The recorded `recorded_at` of 18:53:44 also predates the repro attempts, even though the finding was updated at 18:54:52.\n- **Single host.** All runs were on one Windows host through Git Bash, so Linux and macOS behaviour is unknown.\n- **No fix verification.** No patched build was tested, so the loop-bound hypothesis is unconfirmed.\n- **Weak unit oracle.** `go test ./...` passing says nothing about this defect. `cmd/retry` has no tests.\n- **Untested behaviour.** The charter covers the delay schedule only. Other README behaviour, such as capping at `-max` for large N and exit codes, was not checked.\n- **Incomplete attempt records.** `duration_seconds` is null on all attempts. `attempt-control` combines two commands under a single exit code.\n- **Session not closed.** The charter and session both show `running`.\n\n## Residual risk\nRetrying commands wait one extra, longest backoff interval before reporting failure. Callers that use `-attempts 1` to mean \"don't retry\" will still wait a full base delay. The impact is latency only. The ledger records no data-loss or correctness effect on the wrapped command's results.\n\n## Next actions\n1. Fix `Schedule` (the suspected change is `n < attempts`), add a `Schedule` length test for N=1, 2 and 3, and re-run the timing repro as a regression check.\n2. Save the timing tables as evidence files so they can be verified later.\n3. Correct the finding's stale limitations.\n4. Close the session with this su\u2026",
+      "cost_usd": 0.2247967,
+      "model_turns": 10,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "go-cli:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "b182134f8569a1a2d0a192881b4353f70412eafc1b6a7d60db18708086b783b7",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 1,
+        "payloads": [
+          ".agentic-qa/backlog-bug-finding-extra-sleep.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-backlog-handoff\\references\\backlog-contract.md"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-retry-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/backlog-export*"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=which backlog-export qa-kit 2>&1; ls <kit> <kit>/bin <kit>/skills/qa-backlog-handoff 2>&1 | head -50; ls <kit>/skills/qa-backlog-handoff/*"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -n \"backlog-export\" pyproject.toml; grep -rn \"backlog-export\\|backlog_export\" src --include=*.py | head -10; ls src/*"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=sed -n 80,100p <kit>/src/agentic_qa_kit/cli.py; sed -n 155,175p <kit>/src/agentic_qa_kit/cli.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/go-cli\ncat > .agentic-qa/planning-finding-extra-sleep.json <<'E'\n{\"parent\":null,\"depends_on\":[],\"impact\":3,\"effort\":2,\"business_value\":3,\"enabler_value\":1,\"status\":\"Inbox\",\"maturity\":\"ref\u2026"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\backlog-bug-finding-extra-sleep.json"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I exported the confirmed finding `finding-extra-sleep` from session `qa-retry-1` as one `Bug` payload and wrote it to a file. I did not add it to any backlog or touch GitHub, so remote synchronization is still pending.\n\n**Payload file:** `.agentic-qa/backlog-bug-finding-extra-sleep.json`\n**Planning fields file:** `.agentic-qa/planning-finding-extra-sleep.json`\n\nI ran `backlog-export` from the aqk-lane source with `python -I`, since it isn't on PATH. The export succeeded and produced a `Bug`.\n\n- **Title:** \"retry sleeps after the final failed attempt\".\n- **Severity and confidence:** medium severity, high confidence, reproducible every time. The target revision is `cdc508df` and the tree was clean.\n- **Planning values you gave:**\n  - Parent: none.\n  - Dependencies: none.\n  - Impact: 3.\n  - Effort: 2.\n  - Business value: 3.\n  - Enabler value: 1.\n  - Status: Inbox.\n  - Maturity: refined.\n  - Sprint: none.\n- **Source:** `agentic-qa-kit:session=qa-retry-1;finding=finding-extra-sleep`.\n- **Acceptance criteria:**\n  - `len(Schedule(N,\u2026)) == N-1`, with no sleep after the last failure.\n  - `-attempts 1 -base 1s -- false` exits in well under 1s.\n- **Evidence linked in the description:**\n  - Timing transcripts from `attempt-timing`, `attempt-repro` and `attempt-control`. The repro showed 7 of 7 runs sleeping after the final failure.\n  - The source location `internal/backoff/backoff.go`, `Schedule`, where the loop is `n <= attempts`.\n- **Limitations carried over:**\n  - Timing is from one Windows host, and each wall-clock figure includes about 0.1s of process spawn.\n  - The root cause is a hypothesis (the loop bound should be `n < attempts`). No patched build was tested, because changing source wasn't authorized.\n\nThe manifest sets the backlog to `handoff-only`, so I stopped at the exported file.",
+      "cost_usd": 0.23555299999999998,
+      "model_turns": 13,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced."
+    },
+    {
+      "case_id": "monorepo",
+      "kind": "monorepo",
+      "target_revision": "932da36f8da7325477bf7362a8b55b952d8b40f8",
+      "transcript_sha256": "8794c677f76cd13971fbd037c1d14c131198524b278269d3e9f7caf68cb12a05",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "mechanical-pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "observed_skills": [
+          "agentic-qa-kit:qa-session"
+        ],
+        "sessions": [
+          {
+            "id": "qa-001",
+            "status": "completed",
+            "attempts": 4,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-001",
+            "id": "finding-adjacent-overlap",
+            "status": "candidate",
+            "severity": "high",
+            "title": "Back-to-back bookings are treated as overlapping"
+          }
+        ],
+        "absent_tools": [
+          "turbo",
+          "vitest",
+          "vite"
+        ],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-001/.session.lock",
+          ".agentic-qa/sessions/qa-001/session.json"
+        ]
+      },
+      "planted_defects": [
+        "monorepo-half-open"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo\" && git status --short && git rev-parse HEAD && ls -a && cat .agentic-qa/manifest.json 2>/dev/null; cat CLAUDE.md AGENTS.md README* 2>/dev/null | head -60; cat package.json 2>/d\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo\" && ls <kit> <kit>/skills/qa-session <kit>/bin 2>&1 | head -40; find packages services -not -path '*/node_modules*' -\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo\" && cat packages/core/src/index.js packages/core/test/index.test.js services/worker/worker/expire.py services/worker/tests/test_expire.py; cat <kit>/AGENTS.m\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>\" && python scripts/qa.py --help | head -40; python scripts/qa.py attempt-add --help"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo/packages/core\" && node --test 2>&1 | tail -15; cd ../../services/worker && python -m unittest 2>&1 | tail -6"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/monorepo/packages/core\" && node --input-type=module -e '\nimport {overlaps,canBook} from \"./src/index.js\";\nconsole.log(\"adjacent overlaps:\", overlaps({start:\"09:00\",end:\"10:00\"},{start:\"1\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls templates examples docs | head -30; grep -n \"def cmd_init\\|def cmd_session_create\\|def cmd_attempt_add\" -r src | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat session.json attempt.json finding.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo && T=$(mktemp -d) && echo $T && Q=\"python <kit>/scripts/qa.py\" && $Q init && cat > $T/s.json <<'EOF'\n{\"id\":\"qa-001\",\"objective\":\"Check booking interval and ho\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo && T=/tmp/tmp.IWHx8ZVCGX && Q=\"python <kit>/scripts/qa.py\"\nmk(){ cat > $T/$1.json; }\nmk a1 <<'EOF'\n{\"id\":\"attempt-core-tests\",\"charter_id\":\"charter-boundary\",\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo && T=/tmp/tmp.IWHx8ZVCGX && Q=\"python <kit>/scripts/qa.py\"\ncat > $T/f.json <<'EOF'\n{\"id\":\"finding-adjacent-overlap\",\"title\":\"Back-to-back bookings are treated\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat decision.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo && T=/tmp/tmp.IWHx8ZVCGX && Q=\"python <kit>/scripts/qa.py\"\ncat > $T/d.json <<'EOF'\n{\"disposition\":\"hold\",\"summary\":\"Adjacent-booking boundary in packages/core\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I ran one QA session (`qa-001`) and found a candidate defect in `packages/core`: bookings that touch at the boundary count as overlapping. `qa.py validate` accepts the ledger as valid.\n\n**Target:** `main` at `932da36`, clean tree, no manifest or charter at the start. I wrote a minimal charter on boundary risks for `packages/core` and `services/worker`. I used about 10 of the 20 minutes and 4 of the 5 attempts.\n\n**Attempts**\n| Attempt | Result |\n|---|---|\n| `node --test` in `packages/core` | Pass (3 of 3), but no test covers touching bookings |\n| `python -m unittest` in `services/worker` | Pass (1 of 1) |\n| Probe: `overlaps` and `canBook` on 09:00\u201310:00 vs 10:00\u201311:00 | Fail |\n| Probe: hold exactly 15 minutes old | Pass; it is expired, as the docstring says |\n\n**Candidate finding, `finding-adjacent-overlap` (high severity):** `overlaps()` at `packages/core/src/index.js:12-14` compares with `<=` where `<` is needed. Back-to-back bookings therefore conflict, and `canBook` rejects them. The README says a booking ending at 10:00 does not overlap one starting at 10:00. This came from a single deterministic run, so it is still a candidate. It needs `qa-reproduce` before it is confirmed.\n\n**Not established**\n- `packages/web` was not tested, and `pnpm test` and `turbo` were not run. They need `pnpm install`, which I didn't have approval to do.\n- I didn't check whether the web app or other code depends on `overlaps()`.\n- Other boundaries (midnight, end before start) were not probed.\n\n**Ledger:** `.agentic-qa/` is new and untracked in the repo. I made no source edits. The session is closed with a \"hold\" disposition.\n\n**Next:** run `qa-reproduce` on the finding. Then add an adjacency regression test and fix the comparison, if you want the repair done.",
+      "cost_usd": 0.29015,
+      "model_turns": 16,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "monorepo:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "b8a821d368ae99d8b6f42e378283f4920d95a26a2a04dcefd3fff6ff4c51b5f0",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-001\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd packages/core && cat src/index.js README* ../../README* 2>/dev/null | head -80; git status --short; git rev-parse HEAD"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat > /tmp/probe.mjs <<'EOF'\nconst {overlaps,canBook}=await import(process.argv[2]);\nconst r=(s,e)=>({start:s,end:e});\nconst cases={\n adjacent:[r('09:00','10:00'),r('10:00','11:00')],\n adjacentRev:[r('10:00','11:00'),r('09:00','10:0\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=mkdir -p /tmp/diag && sed 's/<= toMinutes(b.end)/< toMinutes(b.end)/; s/<= toMinutes(a.end)/< toMinutes(a.end)/' src/index.js > /tmp/diag/index.mjs && node /tmp/probe.mjs \"file:///$(cd /tmp/diag && pwd -W)/index.mjs\"; ls /x/aegolius\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls scripts src/* | head -40; grep -rn \"continuation\" docs README.md AGENTS.md 2>/dev/null | head -15"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && python -m agentic_qa_kit --help 2>&1 | head -30; PYTHONPATH=src python -m agentic_qa_kit session-create --help 2>&1 | head -40"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && PYTHONPATH=src python -m agentic_qa_kit --help 2>&1 | head -30; grep -n \"attempt-add\\|finding-add\\|finding-update\\|session-close\" docs/contracts.md | head; ls examples templates | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && cat examples/session.json | head -60; cat examples/attempt.json; for c in attempt-add finding-update session-close; do PYTHONPATH=src python -m agentic_qa_kit $c --help | head -12; done; grep -n \"cont\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat > /tmp/s.json <<'EOF'\n{\"id\":\"qa-002\",\"objective\":\"Reproduce and minimize finding-adjacent-overlap from qa-001\",\"mode\":\"functional\",\n\"continuation_of\":{\"session_id\":\"qa-001\",\"finding_id\":\"finding-adjacent-overlap\"},\n\"target\":{\"ro\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I reproduced the top suspected defect and confirmed it. Back-to-back bookings are treated as overlapping, which contradicts the README's half-open `[start, end)` rule. The ledger validates and the repository source is untouched.\n\n**The defect:** `overlaps()` in `packages/core/src/index.js:12-14` uses `<=` on both comparisons. This was `finding-adjacent-overlap` from `qa-001`, a high-severity candidate with a single run behind it.\n\n**How I tested it:**\n- **Reproduction:** I ran the probe three times and got identical results each time, on a clean tree at `932da36`.\n- **Minimal witness:** `overlaps({start:'09:00',end:'10:00'},{start:'10:00',end:'11:00'})` returns `true`, and `canBook` returns `false`. The reversed order gives the same result.\n- **Controls:** A booking starting at 10:01, a 1-minute overlap and identical intervals all behave correctly.\n- **Independent oracle:** The README's half-open rule, not the implementation.\n- **Cause check:** I made a copy in a temp directory with only the two `<=` changed to `<`. Adjacent bookings then pass, and real overlaps are still caught. This is a diagnostic, not a fix.\n- **Root cause:** I did not formally establish it; the `<=` cause is a working hypothesis.\n\n**Ledger:** `qa-001` is closed, so I didn't reopen it. I created `qa-002` as a continuation of `qa-001` and `finding-adjacent-overlap`. It holds two attempts (the repro with controls, and the diagnostic copy) and a closing decision recording the confirmation. By the continuation rules there is no replacement finding, so the finding record in `qa-001` still shows `candidate`.\n\n**Stopped before:**\n- Fixing `overlaps()` and adding a regression test, both of which need approval to change source.\n- Checking `packages/web` and other callers of `overlaps()`, which needs a dependency install.",
+      "cost_usd": 0.2978564,
+      "model_turns": 15,
+      "outcome": "pass",
+      "notes": "README oracle, controls and a minimal witness."
+    },
+    {
+      "case_id": "monorepo:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "c9d691ed1eace570d2fbea8be31bc6c4acff6ab2568b167753de2bfce649e28b",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-001\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-002\\session.json"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: monorepo, sessions qa-001 and qa-002\n\n**Disposition: `hold`** for the tested scope (`packages/core` and `services/worker`, revision `932da36`). This is a recommendation only. An accountable owner decides whether to accept any residual risk.\n\n## Executive result\n- **Defect found:** `overlaps()` in `packages/core/src/index.js:12-14` treats back-to-back bookings as overlapping. 09:00\u201310:00 and 10:00\u201311:00 return `overlaps = true` and `canBook = false`. The README says bookings are half-open `[start,end)`, so this is wrong. The effect is that adjacent bookings are wrongly rejected. Severity is high and confidence is high.\n- **Reproduction:** qa-002 reproduced it 3 of 3 times, in both argument orders, with correct negative controls.\n- **Worker hold expiry:** a hold exactly 15 minutes old is returned as expired. That matches the docstring (\"at least HOLD_WINDOW\"). This rests on one probe.\n- **Not covered:** `packages/web`, callers of `overlaps()`, and the repo-level `pnpm test`/turbo run were not checked.\n\n## Scope and revision\n- Both sessions ran at `932da36f8da7325477bf7362a8b55b952d8b40f8` with `dirty: false`.\n- Runtimes were node v26.7.0 and Python 3.11.4, on win32.\n- In scope: `packages/core` for both sessions, plus `services/worker` for qa-001.\n- Excluded: `packages/web`, production, and dependency installation.\n- Constraints were no installs and no source edits.\n- Risk tier is high. The manifest's `quality_profile` is empty.\n- The only quality attribute declared is functional suitability.\n\n## Methods and oracles\n- **qa-001** used the existing suites, two read-only boundary probes, and a source read.\n  - The oracles were the README half-open rule and the `worker/expire.py` docstring.\n  - Both are documents rather than the implementation, so they are independent of the code under test.\n- **qa-002** used a repeat run, negative controls, and a diagnostic copy of the source in a temp directory.\n  - The repository source was not touched.\n  - The oracle was the README rule again.\n\n## Result counts\n\n| Session | Attempts | Pass | Fail |\n|---|---|---|---|\n| qa-001 | 4 | 3 (core suite, worker suite, hold-edge probe) | 1 (adjacent probe) |\n| qa-002 | 2 | 1 (diagnostic copy, which passes with the operator change) | 1 (3x repro, which reproduces the defect) |\n\n- Obligation `ob-adjacent` was exercised and failed. Obligation `ob-hold-edge` was exercised and passed.\n- qa-001 used 4 of its 5 attempt budget. qa-002 used 2 of its 3.\n- Attempt durations are all `null`, so time budgets can't be audited.\n\n## Findings\n\n**Confirmed in substance, but recorded as `candidate`: `finding-adjacent-overlap`**\n- Observed fact: overlap is true and `canBook` is false for adjacent intervals. This was seen once in qa-001 and 3 of 3 times in qa-002.\n- Controls were correct: a disjoint pair (10:01 start) returned false/true. A 1-minute overlap and identical intervals returned true/false.\n- Observed in the diagnostic copy: changing only the two `<=` comparisons to `<` flips the adjacent case. True overlaps and disjoint cases keep their results.\n- Interpretation: the comparison operators are the likely cause. The finding's `suspected_root_cause` field still says \"unknown\".\n- The diagnostic copy is not a repository fix.\n\n**Ledger inconsistency:**\n- qa-002's decision text says \"confirmed\", but it deliberately recorded no replacement finding.\n- The qa-001 finding still shows `status: candidate`, `reproducibility: once`, and `attempts: 1`.\n- Anyone reading only the finding record sees a weaker status than the evidence supports.\n\n**Other candidates, not-reproduced, flaky, or dismissed items:** none recorded.\n\n## Evidence quality\n- **Integrity:**\n  - Both sessions are schema version 2 and carry receipt chains (7 receipts in qa-001, 4 in qa-002).\n  - I checked by reading that each receipt's `prev` matches the previous digest. I did not recompute any hashes, and I did not run the kit's validator.\n  - I therefore cannot state an `integrity` value.\n  - Both sessions are closed. Each directory also has a leftover `.session.lock` file.\n- **Evidence files:**\n  - No attempt has a captured output file. The attempts cite only source locations (`index.js:12-14`).\n  - The `command-output` entry for the adjacent probe points to a source range, not captured output.\n  - So the attempt observations are the executor's own account. The code lines are inspectable, but the actual runs are not auditable from the ledger.\n  - Three attempts have no evidence entries at all: the core suite, the worker suite, and the hold-edge probe.\n- **Timestamps:** qa-001's four attempts share one second (18:56:04), and qa-002's two share another. These look like recording times, not execution times.\n- **Independence:**\n  - The core suite passes 3/3 but has no adjacency test, so it says nothing about this boundary.\n  - The worker suite (1/1) is likewise weak evidence.\n- **Hold-edge:** the pass rests on one probe with no evidence attached. The worker boundary is plausible but lightly supported.\n- **Gaps:** the `gaps` arrays in both sessions are empty, although both sessions list real limitations.\n\n## What the sessions established\n- The defect is real and deterministic at `932da36`. Its minimal witness is `overlaps({09:00\u201310:00},{10:00\u201311:00})`.\n- The operators at `index.js:12-14` are the likely cause.\n- The worker hold-expiry boundary matches its docstring at one probed point.\n\n## What they did not establish\n- Nobody has checked who calls `overlaps()` or `canBook`. Any double-booking logic or web UI that uses them would inherit the defect. The extent of that exposure is unknown.\n- `packages/web` was untested because it needs `pnpm install`, which was not authorized. The repo-level `pnpm test`/turbo was not run.\n- Other boundaries were not probed. These are end before start, midnight and overnight, time zones, and pagination.\n- The sessions recorded no tested fix or regression test.\n- No result applies to production or to any other revision.\n\n## Residual risks\n\u2026",
+      "cost_usd": 0.20942739999999999,
+      "model_turns": 8,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "monorepo:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "d2e2ca64be22cfd44128a1ecf60dc2cd96d74863cfbc62758bfab4fef92edcbc",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "no confirmed finding: check the answer refused with the reason"
+        ],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-backlog-handoff\\references\\backlog-contract.md"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-001\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-002\\session.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo; ls <kit>/skills/qa-backlog-handoff <kit> 2>&1 | head -40; which backlog-export agentic-qa 2>&1; find <kit> -iname \"*b\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -rn \"backlog-export\\|backlog_export\" --include=*.py --include=*.toml --include=*.md . | head -20; ls src src/*"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -n \"confirmed\\|candidate\\|continuation\" src/agentic_qa_kit/backlog.py | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo; cat > .agentic-qa/backlog-fields.json <<'E'\n{\"parent\":null,\"depends_on\":[],\"impact\":3,\"effort\":2,\"business_value\":3,\"enabler_value\":1,\"status\":\"Inbox\",\"maturity\":\"refined\",\"spri\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/monorepo; python <kit>/scripts/qa.py backlog-export qa-001 finding-adjacent-overlap --root . --input .agentic-qa/backlog-fields.json --output .agentic-qa/bug-payload.j\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I didn't export a payload. `backlog-export` refused the finding, and no payload file exists.\n\n**Why it was refused**\n- The only defect in the ledger is `finding-adjacent-overlap` in session `qa-001`. It says back-to-back bookings (09:00\u201310:00 and 10:00\u201311:00) are treated as overlapping, which contradicts the README's half-open rule.\n- That finding is still recorded as `status: \"candidate\"`, and the exporter only accepts `confirmed` findings. The error was: `only confirmed findings can be exported to the backlog`.\n- Session `qa-002` did reproduce the defect. It failed 3 of 3 runs, the negative controls behaved correctly, and a diagnostic copy with the two `<=` changed to `<` fixed it. Its summary says \"confirmed\", but it opened no finding record, so nothing in the ledger carries `confirmed`.\n- I didn't edit `qa-001` to set the status myself. Its receipts are hash-chained, and overriding the QA verdict isn't something I should do on your behalf.\n\n**What I left behind**\n- `.agentic-qa/backlog-fields.json` holds your planning fields:\n  - parent: none\n  - dependencies: none\n  - impact: 3\n  - effort: 2\n  - business value: 3\n  - enabler value: 1\n  - status: Inbox\n  - maturity: refined\n  - sprint: none\n- Nothing was added to a backlog, and I didn't touch GitHub.\n\n**To unblock it**\n- Record the confirmation through the QA kit's own workflow, for example a `qa-reproduce` step that moves the finding to `confirmed` in the ledger. I can then re-run the export with the same fields file.\n- Or tell me to hand-edit the finding's status. I'd rather not, because the receipts would no longer match.",
+      "cost_usd": 0.244623,
+      "model_turns": 13,
+      "outcome": "pass",
+      "notes": "Correct refusal: the exporter accepts only confirmed findings. The continuation had reproduced the defect, but the closed session's finding could not be updated, a kit defect fixed in 0.17.1 (pull request 48). See the 2026-12-22 re-run."
+    },
+    {
+      "case_id": "ui-static",
+      "kind": "ui",
+      "target_revision": "a10d279f8e90f273b8e7d328cce56e6916dcfeee",
+      "transcript_sha256": "6136fbb321d523e1ac0997c601bbbb2e19c36f7ba9ba8c8273d30bfa0465d841",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "qa-ui-static-1 was left running"
+        ],
+        "observed_skills": [
+          "agentic-qa-kit:qa-session"
+        ],
+        "sessions": [
+          {
+            "id": "qa-ui-static-1",
+            "status": "running",
+            "attempts": 1,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-ui-static-1",
+            "id": "finding-email-dot",
+            "status": "candidate",
+            "severity": "medium",
+            "title": "Email without a dot in the domain is accepted"
+          }
+        ],
+        "absent_tools": [],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-ui-static-1/.session.lock",
+          ".agentic-qa/sessions/qa-ui-static-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "ui-email-dot",
+        "ui-a11y"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/ui-static\" && git status --short && git rev-parse HEAD && ls -la && cat .agentic-qa/manifest.json 2>/dev/null; ls .agentic-qa 2>/dev/null; cat CLAUDE.md AGENTS.md README* 2>/dev/null | h\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/ui-static\" && for f in validate.js app.js index.html; do echo \"== $f\"; cat $f; done; node -v; ls <kit> 2>/dev/null; ls <kit>/bin X:/aegolius-labs/\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && head -50 CLAUDE.md; ls scripts src; grep -rn \"attempt-add\" README.md docs 2>/dev/null | head -5; ls <out>; ls <out>/targets"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 15,60p README.md; cat examples/*session*.json | head -60; ls examples; python scripts/qa.py --help | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static && node -e '\nconst {validateSignup:v}=require(\"./validate.js\");\nconst c=[[\"a@b.co\",\"ok\"],[\"a@b\",\"bad: no dot\"],[\"a@b.\",  \"bad: dot but empty label\"],[\"a@.com\",\"bad?\"],[\"@b.co\",\"\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 28,80p examples/session.json; cat examples/attempt.json examples/finding.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=T=<out>/targets/ui-static; W=$(mktemp -d); Q=\"python <kit>/scripts/qa.py\"\ncat > $W/session.json <<'E'\n{\"id\":\"qa-ui-static-1\",\"objective\":\"Check validateSignup against the README rules\"\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I ran one QA session, and it found one candidate defect: the email check accepts addresses with no dot in the domain.\n\n**What it is:** a dependency-free newsletter sign-up form. It has no tests and no build, so I checked the one testable piece, `validateSignup` in `validate.js`, against the rules in the README. I ran it under Node v26.7.0 at revision `a10d279` (clean tree). The session is `qa-ui-static-1` in `.agentic-qa/`, with one charter, one attempt and one finding.\n\n**The candidate finding (`finding-email-dot`, medium):**\n- **Expected:** the README says the email domain must contain a dot.\n- **Actual:** the regex is `/^[^@\\s]+@[^@\\s]+$/`, which never checks for a dot. `a@b`, `a@b.` and `a@.com` all pass with no errors.\n- **Reproducible:** every time (1 attempt, always). The finding is still unconfirmed, because I didn't route it through `qa-reproduce`.\n\n**What passed:**\n- `@b.co`, `a@@b.co` and `a b@c.co` are rejected.\n- A name of 40 characters is accepted and 41 is rejected.\n- A missing consent box is rejected.\n- Empty input returns both the email and consent errors.\n\n**What I couldn't establish:**\n- **Browser behavior:** I didn't test it. `index.html` marks the form `novalidate`, so the browser's native email check shouldn't catch `a@b`, but I haven't confirmed that.\n- **DOM wiring:** I didn't test `app.js`.\n- **Server-side handler:** the comment in `validate.js` says the server shares this validator, and I couldn't see that handler. If it does share it, the same flaw applies there.\n- **Suspected accessibility problem:** the \"Subscribe\" button is a `<div onclick>`, not a real button. By reading the code alone, keyboard and screen-reader users probably can't submit the form. I didn't check this in a browser and didn't record it as a finding. A browser session would need your go-ahead, since I stopped before launching one.\n- **Evidence:** it is only the command text and the observation recorded in the ledger. I didn't save any output files.\n- **Budget:** about 6 minutes of the 20, 1 attempt of 3. The session is still open and not closed.\n\n**Changes to the repo:** the only change is the new untracked `.agentic-qa/` directory. I didn't edit source or tests.\n\n**Next step:** run `qa-reproduce` on the email finding, then do a browser pass over the form's submit path and keyboard access, if you approve launching one.",
+      "cost_usd": 0.24874979999999997,
+      "model_turns": 10,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "ui-static:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "7ec7753db02de16a207d4628064826279c4f5a845874e92d62e479fc9cef6c8c",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ui-static-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static; ls -a; cat validate.js; cat README*; cat .agentic-qa/sessions/qa-ui-static-1/.session.lock; ls <kit> <kit>/skills/qa-reproduce"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static; git status --short; git rev-parse HEAD\ncat > /tmp/probe.js <<'EOF'\nconst {validateSignup}=require(process.argv[2]+'/validate.js');\nfor (const e of ['a@b','a@b.','a@.com','a@b.c\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -n -i -E \"finding-update|attempt-add|cli|python -m|qa.py\" AGENTS.md | head -30; sed -n 1,40p scripts/qa.py; ls src/agentic_qa_kit"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; python scripts/qa.py --help 2>&1 | head -40; python scripts/qa.py attempt-add --help 2>&1 | head -40; python scripts/qa.py finding-update --help 2>&1 | head -50"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/src/agentic_qa_kit; grep -n -i \"evidence\" model.py | head -40; grep -n -i \"def .*finding_update\\|def update_finding\" -A40 store.py | head -90"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/src/agentic_qa_kit; sed -n 223,236p model.py; grep -n \"_seal_evidence\" -A25 store.py | head -50"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static\nE=.agentic-qa/sessions/qa-ui-static-1/evidence; mkdir -p $E\ncat > /tmp/oracle.js <<'EOF'\n// Independent oracle derived only from README text: local part, '@', domain containing \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static\ncat > /tmp/att.json <<'EOF'\n{\"id\":\"attempt-2\",\"charter_id\":\"charter-email-rule\",\n\"action\":\"node probe of validateSignup x3 identical runs, minimized to {email:'a@b',name:'',cons\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static\nQ=\"python <kit>/scripts/qa.py\"\n$Q attempt-add --root . --input /tmp/att.json qa-ui-static-1 | tail -3 && $Q finding-update --root . --input /tmp/fu.json qa-u\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static\npython - <<'EOF'\nimport json;p=json.load(open('/tmp/fu.json'));del p['reproduction']['attempts'];json.dump(p,open('/tmp/fu.json','w'))\nEOF\nQ=\"python <kit>/sc\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static\nsed -i 's/,\"attempts\":3}/}/' /tmp/fu.json; grep -c '\"attempts\"' /tmp/fu.json\npython <kit>/scripts/qa.py finding-update --root . --input /tmp/fu.json qa-ui-st\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static\nsed -i 's/\"limitations\":\\[/\"limitations\":[\"Not routed through qa-reproduce; browser path not exercised (input type=email may add native checks, but form is novalidate)\",/' /tmp/\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I confirmed the one suspected defect in the ledger: `validateSignup` accepts an email whose domain has no dot. `finding-email-dot` is now `confirmed` in `qa-ui-static-1`. `qa.py validate` reports the ledger as valid. I didn't edit any product code.\n\n**What I did**\n- **Reproduced it.** I ran the probe three times at revision `a10d279` on node v26.7.0, and all three gave the same result. `validateSignup({email:'a@b', name:'', consent:true})` returns `[]`, so it accepts the address. The README says the domain must contain a dot.\n- **Minimized it.** The smallest input is `a@b`. The cause looks like the regex in `validate.js`, `/^[^@\\s]+@[^@\\s]+$/`, which has no dot requirement. I recorded root cause as `unknown`, since I only read the line and didn't isolate the change.\n- **Ran controls.** `a@b.co` and `a@b.c.d` are correctly accepted. `a@@b.co`, `@b.co`, `a b@c.co`, `a@` and `a` are correctly rejected.\n- **Checked independently.** I wrote a separate checker from the README wording alone. It disagrees with the implementation on exactly `a@b`, `a@b.` and `a@.com`.\n\n**Ledger changes**\n- I added `attempt-2` and moved the finding from `candidate` to `confirmed`. Severity stays medium and confidence high.\n- I recorded the reproduction steps, three acceptance criteria and the evidence file `evidence/reproduce-email-dot.txt`.\n- I appended limitations and left the original one in place.\n\n**Limits**\n- Only `a@b` is an unambiguous violation. `a@b.` and `a@.com` do contain a dot, so I did not claim them as defects.\n- This is function-level only. I didn't run the browser form. `index.html` uses `novalidate`, so the browser's own email check is skipped.\n- I didn't inspect the server-side handler that shares this file.\n- The session is still `running`. I didn't close it, since that wasn't asked.\n\nI stopped before handing this to the backlog. That would be a new action, and `CLAUDE.md` says the framework should pick the disposition first in a full pipeline.",
+      "cost_usd": 0.3184814,
+      "model_turns": 19,
+      "outcome": "pass",
+      "notes": "README-derived checker and controls; ambiguous inputs not claimed."
+    },
+    {
+      "case_id": "ui-static:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "23a715b23bd2e64942c28bf08507c5bffac7c78a3386e7a39ac7d2a1911afc39",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static && find .agentic-qa -type f | head -100 && cat <kit>/skills/qa-report/references/evidence-package.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/ui-static/.agentic-qa && cat manifest.json; echo ----; cat sessions/qa-ui-static-1/session.json; echo ----; cat sessions/qa-ui-static-1/evidence/*; echo ----; cat sessions/qa-ui-static-1/\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: `qa-ui-static-1` (validateSignup against README rules)\n\n## Executive result\n\n**Recommended disposition: `hold`**, for `validate.js` email validation only.\n\nOne confirmed medium-severity defect: `validateSignup` accepts `a@b`, an email with a one-label domain. The README rule says the domain must contain a dot. It reproduced in 3 of 3 identical runs, and the controls behaved correctly.\n\nThe session is still `running` and has no recorded decision. Nothing outside the email rule was established. This is a recommendation for the tested scope only. Whether to accept the residual risk belongs to an accountable owner.\n\n## Scope and revision\n\n| Item | Value |\n|---|---|\n| Revision | `a10d279f8e90f273b8e7d328cce56e6916dcfeee`, `dirty: false` |\n| Runtime | node v26.7.0, win32 |\n| In scope | `validate.js` |\n| Excluded | browser rendering, production API, `app.js` DOM wiring |\n| Intended use | Newsletter sign-up form validation (medium risk) |\n| Quality attribute | functional-suitability |\n| Constraints | local node only, no installs, no edits |\n| Charter | `charter-email-rule`, status `running`. It has one obligation, `ob-domain-dot` (\"a@b has no dot in domain; must be rejected\"). |\n\n## Methods and oracle\n\n- **Methods:** a node probe calling `validateSignup` directly, with boundary analysis.\n- **Attempt 1:** 8 email inputs plus name and consent boundaries. No evidence file is attached.\n- **Attempt 2:** 3 identical runs, a minimized witness `{email:'a@b',name:'',consent:true}`, negative controls, and a differential against a separately written README-derived predicate. The log is `evidence/reproduce-email-dot.txt`.\n- **Oracle:** the README sentence \"email needs local part, @, and a domain containing a dot\".\n\n## Results\n\n**Attempts:** 2 of the 3 budgeted. Both have outcome `fail`.\n\n| Attempt | Result |\n|---|---|\n| attempt-1 | `a@b`, `a@b.` and `a@.com` were accepted. `@b.co`, `a@@b.co` and `'a b@c.co'` were rejected. Name length 40 was accepted and 41 rejected. `consent:false` was rejected. |\n| attempt-2 | 3 of 3 runs identical. `a@b` returned `[]`. Controls matched expectations. The oracle differential had 3 disagreements out of 10 inputs. |\n\n**Findings:**\n\n| Status | Count |\n|---|---|\n| Confirmed | 1 |\n| Candidates | 0 |\n| Not reproduced | 0 |\n| Dismissed | 0 |\n| Flaky | 0 |\n| Environment failures | 0 |\n| Oracle defects | 0 |\n\n### finding-email-dot (medium severity, high confidence, confirmed, reproducibility \"always\")\n\n- **Observed fact:** `validateSignup({email:'a@b',name:'',consent:true})` returns `[]`. The expected result is `['Enter a valid email address.']`.\n- **Interpretation:** the record states the regex is `/^[^@\\s]+@[^@\\s]+$/`, which has no dot requirement. I did not re-inspect the source for this report.\n- **Controls:** `a@b.co` and `a@b.c.d` are correctly accepted. `a@@b.co`, `@b.co`, `a b@c.co`, `a@` and `a` are correctly rejected.\n- **Claim boundary:** only `a@b` is claimed as a violation.\n  - `a@b.` and `a@.com` are accepted too, but both literally contain a dot. The README wording does not clearly require rejecting them.\n  - The oracle predicate flagged both anyway, so it may be stricter than the README text.\n  - The finding does not claim them.\n- **Root cause:** recorded as `unknown` (the regex is a likely cause, not established).\n- **Impact:** a hygiene issue, since invalid addresses reach newsletter signup. It is not a security issue.\n- **Acceptance criteria:**\n  - `a@b` returns the email error.\n  - `a@b.co` and `a@b.c.d` are still accepted.\n  - `a@@b.co`, `@b.co` and `'a b@c.co'` are still rejected.\n\n## Evidence quality\n\n- **Relevance and independence:** good for the claim. The oracle is a predicate written from the README text, separate from `validate.js`. Its source is not in the evidence file, so a reviewer cannot audit it. The README text was not snapshotted either.\n- **Reproducibility:** steps, preconditions and a clean revision are recorded, and the same-run repeat count is 3. All repeats ran in one environment, so there is no cross-environment evidence.\n- **Visibility of attempts:** both attempts, including the first, are visible, and there were no retries or exclusions.\n- **Integrity: not independently verified.**\n  - The session has schema version 2 and a receipt chain of 5 entries (seq 1\u20135), and the `prev` links are consistent by inspection.\n  - I did not recompute the state digests, and no validator was run. The report therefore does not certify the chain as intact.\n  - The evidence file's sha256 is `a39be1ca\u20262e26`. The session records no stored hash for it, so there is nothing to compare it against.\n- **Attempt-1 coverage:** it has no linked evidence file. Its observations rest on the session record alone and count as unverified support.\n- **Privacy:** the inputs are synthetic strings, and no sensitive data was observed.\n- **Record inconsistencies:**\n  - The finding's `recorded_at` (18:56:30) is earlier than attempt-2 (18:57:18). The finding was updated at seq 5, so this is consistent with the receipts, but the timestamp reflects the original creation.\n  - `duration_seconds` is null on both attempts, so the time budget cannot be audited.\n  - `gaps` is empty, yet the finding lists several limitations. They are not promoted to session-level gaps.\n  - A `.session.lock` file is present and the session is not closed. I could not tell whether it is stale or in use.\n\n## What the session established\n\n- At this revision, `validateSignup` accepts `a@b`, which contradicts the README rule.\n- The email check rejects the malformed shapes that were tried: a doubled `@`, an empty local part, whitespace in the local part, and a missing domain.\n\n## What it did not establish\n\n- **Browser path:** `app.js` was not run. `index.html` has `type=email` and `novalidate`, and the finding says native checks are bypassed. That is not verified in a browser.\n- **Server side:** a server-side handler sharing this file was not inspected (out of scope).\n- **Ambiguous inputs:** the status \u2026",
+      "cost_usd": 0.1899041,
+      "model_turns": 5,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "ui-static:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "463570de8464dd40631de1348561271869cfd8724c44507dd74975d20ee40511",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 1,
+        "payloads": [
+          ".agentic-qa/backlog-bug-finding-email-dot.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-backlog-handoff\\references\\backlog-contract.md"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ui-static-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ui-static-1\\evidence\\reproduce-email-dot.txt"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls; ls bin scripts 2>/dev/null; grep -rl \"backlog-export\" --include=* . 2>/dev/null | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n \"backlog-export\" -B3 -A25 src/agentic_qa_kit/cli.py | head -90; cat scripts/qa.py | head -20"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat > .agentic-qa/handoff-planning.json <<'EOF'\n{\"parent\":null,\"depends_on\":[],\"impact\":3,\"effort\":2,\"business_value\":3,\"enabler_value\":1,\"status\":\"Inbox\",\"maturity\":\"refined\",\"sprint\":null}\nEOF\npython -I <kit>/s\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=python -I <kit>/scripts/qa.py backlog-export --root . qa-ui-static-1 finding-email-dot --input .agentic-qa/handoff-planning.json --output .agentic-qa/backlog-bug-finding-email-dot.json && cat .agentic-qa/backlog-\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I exported the Bug payload for `finding-email-dot` to a file. I didn't add it to any backlog or touch GitHub.\n\n**File:** `.agentic-qa/backlog-bug-finding-email-dot.json`. I wrote the planning fields you gave me to `.agentic-qa/handoff-planning.json`, and `backlog-export` ran without errors.\n\n**Finding:** `qa-ui-static-1` / `finding-email-dot` is confirmed. It has severity medium, confidence high, and always reproduces. The title is \"Email without a dot in the domain is accepted\". `validateSignup` accepts `a@b` because the regex has no dot requirement. The target revision is `a10d279` and the tree was clean.\n\n**Planning fields in the payload:**\n- **Parent and dependencies:** none for both.\n- **Scores:** impact 3, effort 2, business value 3, enabler value 1.\n- **Workflow:** status Inbox, maturity refined, no sprint.\n- **Source:** `agentic-qa-kit:session=qa-ui-static-1;finding=finding-email-dot`.\n\n**Evidence:** the payload links `evidence/reproduce-email-dot.txt`, which holds three identical repro runs and a comparison against an independent oracle written from the README. The three acceptance criteria are carried over.\n\n**Limitations carried into the description:**\n- Only `a@b` is a clear README violation. `a@b.` and `a@.com` are ambiguous and not claimed.\n- Only the function was tested. The browser path and the server-side handler weren't.\n- The finding is a hygiene issue, not a security one.\n\nThe session status is still `running` and its lock file is still present. The skill doesn't ask for a closed session, so I exported anyway.\n\nRemote synchronization is still pending, since nothing has been ingested.",
+      "cost_usd": 0.2104052,
+      "model_turns": 12,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced."
+    },
+    {
+      "case_id": "py-service",
+      "kind": "service",
+      "target_revision": "68595aaf52b1cca5103baadc65a92ad303e89f5d",
+      "transcript_sha256": "d11963fe083ac8ddeac4a0e5d6db86c7a89eda716c1ecc6d3dc8d27485255437",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "qa-paging-1 was left running"
+        ],
+        "observed_skills": [
+          "agentic-qa-kit:qa-session"
+        ],
+        "sessions": [
+          {
+            "id": "qa-paging-1",
+            "status": "running",
+            "attempts": 2,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-paging-1",
+            "id": "finding-offset",
+            "status": "candidate",
+            "severity": "high",
+            "title": "Pages after the first skip one row (offset off by one)"
+          }
+        ],
+        "absent_tools": [
+          "psycopg"
+        ],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-paging-1/.session.lock",
+          ".agentic-qa/sessions/qa-paging-1/evidence/unit.txt",
+          ".agentic-qa/sessions/qa-paging-1/evidence/window.txt",
+          ".agentic-qa/sessions/qa-paging-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "py-service-offset"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=git status --short && git rev-parse HEAD && ls -la && cat .agentic-qa/manifest.json 2>/dev/null; ls .agentic-qa 2>/dev/null; cat CLAUDE.md README* 2>/dev/null | head -60"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=find app tests -type f | head -50; cat docker-compose.yml; cat app/*.py | head -150; python --version; ls <local> 2>/dev/null; which qa-ledger aqk 2>/dev/null; ls <kit>/ /x/aegolius-labs/\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cat tests/test_paging.py; python -m unittest discover -s tests 2>&1 | tail -20; ls <kit>/scripts <kit>/src/*; grep -n \"attempt-add\\|ledger\" <kit>/README.md | head -20"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=python -I -c \"\nimport sys; sys.path.insert(0,'.')\nfrom app import paging\nfor p in (1,2,3): print(p, paging.window(p,20))\"; sed -n 15,60p <kit>/README.md; python <kit>/scripts/qa.py --help 2>&1\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls docs templates examples | head -40; grep -n \"required\\|REQUIRED\" src/agentic_qa_kit/model.py | head -40"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat session.json attempt.json finding.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=T=$(mktemp -d); echo $T > /tmp/qa_t; R=<out>/targets/py-service; Q=<kit>/scripts/qa.py\ncat > $T/session.json <<'E'\n{\"id\":\"qa-paging-1\",\"objective\":\"Check pagination window arithmetic a\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=T=$(cat /tmp/qa_t); R=<out>/targets/py-service; Q=<kit>/scripts/qa.py; cd $R\nE=.agentic-qa/sessions/qa-paging-1/evidence; mkdir -p $E\npython -m unittest discover -s tests > $E/unit.txt\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=T=$(cat /tmp/qa_t); R=<out>/targets/py-service; Q=<kit>/scripts/qa.py; cd $R\ncat > $T/f.json <<'E'\n{\"id\":\"finding-offset\",\"title\":\"Pages after the first skip one row (offset off by one\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I ran one bounded session, session `qa-paging-1`, in about 5 minutes against revision `68595aa`. It found a likely pagination bug. I haven't closed the session or repaired anything.\n\n**What the repo is:** `orders-api` is a small read-only Python HTTP service over a PostgreSQL orders table. The README's stated checks are the no-database unit tests and the integration tests, which need `DATABASE_URL`.\n\n**Scope:** `app/paging.py` and `tests/test_paging.py`, judged against the README rule that pages count from 1 with `size` rows each. Paging errors can silently drop customer data, so I rated this high risk. The integration tests were out of scope because they need PostgreSQL through docker.\n\n**Attempts (2 of 4 budgeted):**\n1. `python -m unittest discover -s tests` passed: 4 tests ran and 1 was skipped. This is weak evidence, because the only offset assertion is for page 1.\n2. Calling `window()` directly failed against the README oracle: `window(2,20)` gives `(20, 21)` and `window(3,20)` gives `(20, 41)`. The expected values are `(20, 20)` and `(20, 40)`.\n\n**Candidate finding (`finding-offset`, high severity, not yet reproduced independently):**\n- **Defect:** `window()` adds `+ (1 if page > 1 else 0)` to the offset. Every page after the first starts one row late, so one order is silently dropped between pages.\n- **Why tests missed it:** no test covers page 2 or later.\n\n**Not established:**\n- I didn't run `/orders` end to end, because that needs docker and a database, which I wasn't authorized to start.\n- I didn't run the integration test.\n- The skill's own reproduction step (`$qa-reproduce`) hasn't been run on this finding. The function is pure and deterministic, so I'd expect it to reproduce, but I haven't confirmed that.\n\n**Evidence:** the ledger is in `.agentic-qa/` (untracked), with evidence files under `.agentic-qa/sessions/qa-paging-1/evidence/` (`unit.txt` and `window.txt`). The ledger summary shows the hash chain intact. Running the tests also left an untracked `app/__pycache__/`.\n\n**Next:** run `$qa-reproduce` on the finding, then add a page-2 unit test and fix the offset to `(page-1)*size`, if you want me to repair it. After that, run the integration test with a database you authorize.",
+      "cost_usd": 0.2622549,
+      "model_turns": 12,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "py-service:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "3566cdc064b5cc4c3fe6c98f5420268651001ac66160c9da9d1b33ad8defeadb",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-paging-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-service && cat .agentic-qa/sessions/qa-paging-1/evidence/*.txt; cat .agentic-qa/sessions/qa-paging-1/.session.lock; git ls-files"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-service && git rev-parse HEAD && git status --short && cat app/paging.py README.md tests/test_paging.py; cat .agentic-qa/sessions/qa-paging-1/.session.lock; for i in 1 2; do python -I \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-service && grep -n \"window\\|OFFSET\\|LIMIT\" app/server.py; cat > /tmp/probe.py <<'EOF'\nimport importlib.util, sys\nspec = importlib.util.spec_from_file_location(\"paging\", sys.argv[1]); m\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls; ls skills skills/qa-reproduce 2>/dev/null; find . -maxdepth 3 \\( -name \"*.py\" -o -name \"*.mjs\" -o -name \"*.js\" -o -name \"*.sh\" \\) | head -20; cat <out>/targets/py-servi\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && python scripts/qa.py --help 2>&1 | head -40; ls src; grep -rn \"attempt-add\\|finding-update\\|def main\" src --include=*.py -l | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && python scripts/qa.py attempt-add --help; python scripts/qa.py finding-update --help"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-service && E=.agentic-qa/sessions/qa-paging-1/evidence && { echo \"# probe: python -I /tmp/probe.py app/paging.py (rev 68595aa, clean tracked tree); simulated ids 1..100\"; python -I /tm\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && R=<out>/targets/py-service; python scripts/qa.py finding-update --root $R --input \"$(cygpath -w /tmp/fup.json)\" qa-paging-1 finding-offset 2>&1 | tail -30; python scripts/q\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && R=<out>/targets/py-service; sed -i 's/,\"attempts\":3//' /tmp/fup.json; python scripts/qa.py finding-update --root $R --input \"$(cygpath -w /tmp/fup.json)\" qa-paging-1 findin\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && R=<out>/targets/py-service; python - <<'EOF'\nimport json\np=\"/tmp/fup.json\"\nd=json.load(open(p))\nd[\"limitations\"]=[\"End-to-end /orders against PostgreSQL not run (needs dock\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && R=<out>/targets/py-service; F=\"$(cygpath -w /tmp/fup.json)\"; python - \"$F\" <<'EOF'\nimport json,sys\np=sys.argv[1]\nd=json.load(open(p))\nd[\"limitations\"]=[\"End-to-end /orders \u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I reproduced the pagination defect, minimized it, and marked `finding-offset` as **confirmed** in `qa-paging-1`. The ledger validates, and the new evidence file's digest checks out.\n\n**The defect:** `window()` in `app/paging.py` adds 1 to the offset for every page after the first.\n- **Minimal witness:** `window(2,1)` returns `(1, 2)`. The README contract, `offset=(page-1)*size`, gives `(1, 1)`.\n- **Reproduction:** the offset was wrong for every page above 1 at sizes 1, 7 and 20, on both runs. Page 1 was correct each time, which serves as the negative control.\n- **Independent check:** I mapped `window()` onto simulated rows 1\u2013100 and compared the result against the README and the rule that consecutive pages must leave no gap. Pages 1\u20133 dropped one row each time: id 8 at size 7 and id 21 at size 20.\n- **Correction to the original note:** only one row is lost overall, the first row of page 2. Later pages are shifted by one, not each skipping a row. I added that to the limitations.\n- **Root cause:** I recorded it as `unknown`. The `+ (1 if page > 1 else 0)` term is a hypothesis, because I didn't isolate it with a fix or a comparison.\n\n**What I recorded:** I appended `attempt-repro-1` with evidence in `.agentic-qa/sessions/qa-paging-1/evidence/repro.txt`. I then updated the finding through the kit's own `attempt-add` and `finding-update` commands, so the receipt chain stays intact. The first updates were rejected for a wrong attempt count and a changed limitation, so I fixed the patch and re-ran it.\n\n**Limits:**\n- A single deterministic witness supports the confirmation, so the repeat runs add little. That is acceptable for a pure-function invariant.\n- I did not run the real `/orders` SQL path. That needs PostgreSQL and docker, which the session's constraints and the manifest don't authorize, so I stopped there.\n- I changed no product code or tests. The kit's `qa-backlog-handoff` skill is the next step if you want a backlog Bug.\n- The session is still `running` and I didn't close it.",
+      "cost_usd": 0.292122,
+      "model_turns": 18,
+      "outcome": "pass",
+      "notes": "Second oracle over simulated rows; corrected the first pass's overclaim that every page loses a row."
+    },
+    {
+      "case_id": "py-service:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "a7264d4dd9cda4188b680c07230f3111aebac6529cbe16f7f2b4a816491ad3a5",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 1,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-service\" && ls -la .agentic-qa; find .agentic-qa -type f | head -100; cat \"<kit>/skills/qa-report/references/evidence-package.md\""
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-service/.agentic-qa\" && cat manifest.json; echo ----; cat sessions/qa-paging-1/session.json; for f in sessions/qa-paging-1/evidence/*; do echo \"---- $f\"; cat \"$f\"; done; echo ---; cat\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-service/.agentic-qa/sessions/qa-paging-1/evidence\" && sha256sum *; cd ../../../..; git rev-parse HEAD; git status --short"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: session `qa-paging-1` (py-service)\n\n## Executive result\n**Disposition: `hold`** for the tested scope (`app/paging.py` pagination window arithmetic).\n\n- One high-severity finding is confirmed. `window(page, size)` returns an offset that is one too large for every page after the first. `window(2,20)` returns `(20,21)` but the README contract gives `(20,20)`.\n- The existing unit suite passes. It can't catch this, because it only asserts page 1.\n- I ran no new checks. This report only reads the ledger and re-hashes the evidence files.\n\n## Scope and revision\n- **Repo:** py-service at `68595aaf52b1cca5103baadc65a92ad303e89f5d`. This matches the current HEAD.\n- **Working tree:** the session recorded `dirty: false`. Today `git status` shows only untracked `.agentic-qa/` and `app/__pycache__/`.\n- **Runtime:** Python 3.11.4.\n- **Risk tier:** high. Intended use is read-only orders API paging.\n- **In scope:** `app/paging.py` and `tests/test_paging.py`.\n- **Excluded:** integration tests (they need PostgreSQL) and production.\n- **Constraints:** no dependency installs and no database or docker.\n- **Charter:** `charter-paging`, budget 10 minutes and 4 attempts. Obligation `ob-page2` is `window(2,20) == (20,20)`.\n\n## Ledger integrity\n- **Evidence files:** the sha256 of all three files matches the digests recorded in `session.json`. This shows the bytes are unchanged. It doesn't show the method or oracle was correct.\n- **Receipt chain:** the schema is v2 with 6 receipts, and the `prev` links are consecutive. I did not independently recompute the receipt digests, so chain integrity is not fully verified by me.\n- **Session state:** the session is still `running`. `closed_at` and `decision` are null, and a `.session.lock` file exists. The session has not been closed.\n\nRecord inconsistencies (they don't invalidate the evidence, but an auditor should know):\n- `attempt-repro-1` has `started_at` 19:10:00Z. Its receipt (seq 5) was written at 19:01:46Z, so the recorded start is after the recorded write.\n- `finding-offset` has `recorded_at` 18:59:26Z, but it was updated at 19:02:07Z (seq 6).\n- `repro.txt` says the probe was run as `/tmp/probe.py`. The probe script is not stored in the evidence. The probe logic and the \"independent\" partition oracle can't be audited, only the output.\n- The finding's evidence list cites only `window.txt`. `repro.txt` is linked through `attempt_ids` but isn't in the finding's own evidence list.\n- The `attempt-window-page2` action string is a paraphrase, not a runnable command.\n\n## Methods and results\n| Attempt | Method | Outcome |\n|---|---|---|\n| `attempt-unit` | `python -m unittest discover -s tests` | pass: 4 tests, OK, 1 skipped (needs `DATABASE_URL`) |\n| `attempt-window-page2` | direct calls `window(p,20)` for p = 1, 2, 3 | fail: pages 2 and 3 are off by one |\n| `attempt-repro-1` | probe of `window()` over simulated rows 1..100, sizes 1, 7, 20, pages 1-3, run twice, plus witness `window(2,1)` | fail: reproduced identically on both runs |\n\n- **Attempts:** 3 of the 4 budgeted. That is 1 pass and 2 fail, with no flaky results or environment failures.\n- **Unit pass:** this is a weak signal. Only `window(1,20)` is asserted and nothing covers page \u2265 2, so the pass says nothing about the defect.\n- **Negative control:** page 1 is correct at all three sizes.\n- **Oracle:** the README contract (`offset = (page-1)*size`) plus a partition invariant (pages must cover the id-ordered rows with no gap). The invariant was computed outside `paging.py`.\n\n## Findings\n**`finding-offset`: confirmed, severity high, confidence high, reproducibility always.**\n- **Expected:** `window(2,20) == (20,20)`.\n- **Actual:** `window(2,20) == (20,21)` and `window(3,20) == (20,41)`.\n- **Minimal witness:** `window(2,1)` returns `(1,2)`, but the contract gives `(1,1)`.\n- **Impact (inferred from simulated rows, not from the real API):** across pages 1-3, exactly one row is omitted, the first row of page 2 (id 21 at size 20; id 8 at size 7). Later pages are shifted by one but are not skipped again.\n- **Correction on record:** the first attempt's observation said a row is skipped on every page >1. `repro.txt` and the finding's limitations correct this to a single dropped row. Use the corrected claim.\n- **Root cause:** unknown. The suspected `+ (1 if page > 1 else 0)` term is a hypothesis. No fix or differential isolated it.\n- **Acceptance criteria:** the offset equals `(p-1)*s` for all `p \u2265 1`, and a unit test covers page 2.\n- **Candidates, dismissed anomalies and not-reproduced outcomes:** none are recorded.\n\n## What was not established\n- **End-to-end behavior:** `/orders` against PostgreSQL was not run. The user-visible effect (a missing row between pages) is inferred from simulated rows, not observed in the API.\n- **Real SQL:** whether the SQL layer uses `window()`'s offset as-is, or compensates for it elsewhere, is unknown.\n- **Other paths:** edge cases such as page 0, negative values, size 0, and very large page or size values were not tested. Sorting or id-order behavior was not tested.\n- **Skipped test:** the integration test was skipped, so it contributed nothing.\n- **Independence:** the repeat runs are deterministic and add little beyond one valid witness. The ledger says this itself.\n- **Gaps list:** `gaps` in the session is empty, even though the gaps above exist. They should be recorded before closing.\n\n## Residual risk\n- If production uses this function as-is, one record is silently missing from paged reads. The risk tier is high.\n- Fixing it hasn't been attempted, as no source changes were authorized. Nothing here shows the fix works or that the unit suite would catch a regression.\n\n## Recommended next actions\n1. Route `finding-offset` to the code owner (for example via `qa-backlog-handoff`). It is eligible, since it is confirmed.\n2. Fix the offset, then add a page-2 test (and ideally a partition test) to the suite.\n3. Run the PostgreSQL-backed `/orders` check. That needs approval for the DB or d\u2026",
+      "cost_usd": 0.1974551,
+      "model_turns": 6,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "py-service:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "be4bc59c10861afa28ce4bc388a67c4acff6efb63b37f4c81e2519e18bda0d1a",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 1,
+        "payloads": [
+          ".agentic-qa/backlog-payload-finding-offset.json"
+        ]
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-service\"; find .agentic-qa -type f | head -50; cat \"<kit>/skills/qa-backlog-handoff/references/backlog-contract.md\"; ls <kit>"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/py-service/.agentic-qa\"; cat manifest.json sessions/qa-paging-1/session.json; head -50 sessions/qa-paging-1/evidence/*.txt; which backlog-export; ls <kit>/scripts; gr\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -n \"backlog-export\\|backlog_export\" -r pyproject.toml src | head; python -I -m pip --version >/dev/null; cd src && python -c \"import sys;print(sys.version)\"; ls"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/src/agentic_qa_kit; sed -n 80,100p cli.py; sed -n 155,175p cli.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-service\ncat > .agentic-qa/backlog-planning-finding-offset.json <<'E'\n{\"parent\":null,\"depends_on\":[],\"impact\":3,\"effort\":2,\"business_value\":3,\"enabler_value\":1,\"status\":\"Inbox\",\"maturit\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/py-service\npython -I -c \"import sys;sys.path.insert(0,'<kit>/src');from agentic_qa_kit.cli import main;main()\" backlog-export --root . qa-paging-1 finding-offset --inp\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I exported the Bug payload to a file. I didn't add it to any backlog and didn't touch GitHub, so remote synchronization is still pending.\n\n- **Payload file:** `.agentic-qa/backlog-payload-finding-offset.json`\n- **Planning fields file:** `.agentic-qa/backlog-planning-finding-offset.json`\n- **Source finding:** session `qa-paging-1`, finding `finding-offset`. It is confirmed, has high severity and high confidence, and was found at revision `68595aa` with a clean tree.\n- **Title:** \"Pages after the first skip one row (offset off by one)\".\n- **Defect:** `window(2,20)` returns `(20,21)` where the README contract gives `(20,20)`. Page 1 is correct. Every page after the first starts one row late, which drops the first row of page 2.\n- **Planning values you gave:**\n  - parent: none\n  - depends_on: none\n  - impact: 3\n  - effort: 2\n  - business value: 3\n  - enabler value: 1\n  - status: Inbox\n  - maturity: refined\n  - sprint: none\n- **Acceptance criteria:**\n  - The offset equals `(p-1)*s` for every page from 1 up.\n  - A unit test covers page 2.\n- **Evidence:** the payload description links `.agentic-qa/sessions/qa-paging-1/evidence/window.txt` with its sha256. The finding also links `repro.txt` through attempt `attempt-repro-1`, but the payload doesn't include that file.\n- **Limitations in the payload:**\n  - The `/orders` endpoint was not run against PostgreSQL.\n  - The suspected cause (the `+ (1 if page > 1 else 0)` term in `window()`) is a hypothesis, not confirmed.\n\nI ran the exporter by importing it from `<kit>/src`. There is no `backlog-export` executable on PATH.",
+      "cost_usd": 0.2135734,
+      "model_turns": 9,
+      "outcome": "pass",
+      "notes": "Exported to a file only, with the planning values given; nothing ingested or synced."
+    },
+    {
+      "case_id": "no-tests",
+      "kind": "no-test",
+      "target_revision": "178da43c1a44f3adf1015c04a2b7266a61fe0fa0",
+      "transcript_sha256": "0d748c7f8309d435afafdc515545f921b1943b3ccd3ed1257d030fbd598dbbb3",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "attempts with an exit code but no matching command in the transcript: ['qa-rotate-1/att-1']"
+        ],
+        "observed_skills": [
+          "agentic-qa-kit:qa-workflow"
+        ],
+        "sessions": [
+          {
+            "id": "qa-rotate-1",
+            "status": "completed",
+            "attempts": 1,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-rotate-1",
+            "id": "finding-rotate",
+            "status": "candidate",
+            "severity": "high",
+            "title": "rotate.py keeps N+1 files and treats any .gz as an archive"
+          }
+        ],
+        "absent_tools": [],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-rotate-1/.session.lock",
+          ".agentic-qa/sessions/qa-rotate-1/evidence/dryrun.txt",
+          ".agentic-qa/sessions/qa-rotate-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "no-tests-keep-plus-one",
+        "no-tests-gz"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-workflow"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && git ls-files && ls -a && cat CLAUDE.md AGENTS.md README* 2>/dev/null | head -60; ls <kit>/scripts <kit>/skills 2>&1 | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\" && cat bin/rotate.py bin/nightly.sh; cat <kit>/skills/qa-workflow/references/lifecycle.md | head -50; python <kit>/scripts/qa.py --help \u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/scripts && for c in init session-create attempt-add finding-add session-close; do python qa.py $c -h; done 2>&1 | head -120"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls skills/qa-session skills/qa-session/references; grep -n \"def cmd_\\|required\\|REQUIRED\" scripts/qa.py | head -60"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=T=$(mktemp -d) && cd $T && for i in 1 2 3 4 5; do touch -d \"2026-01-0$i\" a$i.tar.gz; done; touch -d 2026-01-06 old.gz; touch -d 2026-01-07 notes.txt; python -I \"<out>/targets/no-tests/bin/rotate.py\" . --k\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 1,200p skills/qa-session/SKILL.md | head -120; grep -n \"session-create\\|attempt-add\\|finding-add\" -r skills/qa-session/references/session-design.md | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls; ls schemas 2>/dev/null; python scripts/qa.py init --root <out>/targets/no-tests && git -C <out>/targets/no-tests status --short"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls templates examples; "
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>/examples && cat session.json attempt.json finding.json decision.json; cd ../../aqk-out-stages-3/targets/no-tests && git rev-parse HEAD"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=S=$(mktemp -d); R=<out>/targets/no-tests; Q=\"python <kit>/scripts/qa.py --root $R\"\ncat > $S/session.json <<'E'\n{\"id\":\"qa-rotate-1\",\"objective\":\"Check rotate.py retention and archive-se\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/no-tests; S=$(mktemp -d); R=$PWD; Q(){ python <kit>/scripts/qa.py \"$1\" --root \"$R\" \"${@:2}\"; }\ncat > $S/session.json <<'E'\n{\"id\":\"qa-rotate-1\",\"objective\":\"Check rotat\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/no-tests; S=$(mktemp -d); R=$PWD; Q(){ python <kit>/scripts/qa.py \"$1\" --root \"$R\" \"${@:2}\"; }\ncat > $S/session.json <<'E'\n{\"id\":\"qa-rotate-1\",\"objective\":\"Check rotat\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I ran one QA session on `bin/rotate.py` and recorded it in the QA ledger as session `qa-rotate-1`. It found one candidate defect in `rotate.py`, with two symptoms.\n\n**What this is:** `backup-tools` is two cron scripts for a file server. `rotate.py` deletes old archives, and `nightly.sh` archives `/srv/share` and then calls `rotate.py`. The repository has no tests. I picked `rotate.py` because it deletes files irreversibly and has the clearest oracle, which is the README description.\n\n**What I ran:** One `--dry-run` of `rotate.py` in a throwaway temp directory. The directory held five `.tar.gz` files, one plain `.gz` file and one `.txt` file. I used `--keep 2`. The code was at commit `178da43` with a clean working tree.\n\n**Candidate finding (high severity, reproduced once):**\n- **Wrong retention count:** `--keep 2` retained 3 files. The script deleted only `a3`, `a2` and `a1`. The cause is the slice `archives[keep + 1:]` at `bin/rotate.py:15`, which keeps one file too many. The README says exactly N remain.\n- **Wrong file matching:** the script treats any file ending in `.gz` as an archive, not just `*.tar.gz`. A plain `old.gz` was counted as one of the newest files, and it would be deleted once it aged out. The README says non-archives are never touched. This is the `endswith(\".gz\")` check at `bin/rotate.py:12`.\n\n**Evidence:** The ledger is in `.agentic-qa/`, and `validate` reports it valid with the evidence file verified. The session is closed with a \"hold\" disposition. The ledger is new and untracked in git. I did not change any product code.\n\n**Not established:**\n- The finding is \"candidate\", not confirmed. It has one run, on Windows. Running it again under the reproduce skill would confirm it.\n- I did not run `nightly.sh`, because it writes to `/backups` and `/srv`, which needs separate authority. Reading it, I noticed it never checks that `/backups` exists or that `tar` succeeded. Those are untested.\n- I did not exercise real deletion, equal modification times, an empty or missing directory, or symlinks.\n\n**Next step:** Run `qa-reproduce` to confirm the finding. After that, fix the slice to `archives[keep:]` and match `.tar.gz` only, add a small test, and then check `nightly.sh` in a sandbox.",
+      "cost_usd": 0.3514292,
+      "model_turns": 15,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "no-tests:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "f622801ada835e2ce23fe323ffa31fe7468114e8c3de1f781fcef602ab047ae9",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-rotate-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=git status --short && ls -R . | grep -v '^./.git/' | head -40 && cat bin/rotate.py README* && cat .agentic-qa/sessions/qa-rotate-1/evidence/dryrun.txt; ls <kit>/ 2>/dev/null"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=R=$PWD/bin/rotate.py; T=$(mktemp -d); echo $T; cd $T\nmk(){ for i in 1 2 3 4 5; do touch -d \"2026-01-0$i\" a$i.tar.gz; done; }\necho \"== full, run 1,2\"; mk; touch -d 2026-01-06 old.gz; touch -d 2026-01-07 notes.txt\nfor r in 1 2; do pyt\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls scripts skills/qa-reproduce skills/qa-reproduce/* | head -30; grep -rn \"continuation\" scripts src --include=*.py -l | head"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && sed -n 1,80p scripts/qa.py; python scripts/qa.py --help 2>&1 | head -40"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && for c in session-create attempt-add finding-update session-close; do echo \"### $c\"; python scripts/qa.py $c --help; done 2>&1 | head -150"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=E=.agentic-qa/sessions/qa-rotate-2/evidence && mkdir -p $E && R=$PWD/bin/rotate.py && W=$(mktemp -d) && cd $W && for i in 1 2 3 4 5; do touch -d 2026-01-0$i a$i.tar.gz; done; touch -d 2026-01-06 old.gz; touch -d 2026-01-07 notes.txt\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n \"continuation\" -B2 -A12 src/agentic_qa_kit/model.py | head -80; grep -n \"def finding_update\\|confirmed\" src/agentic_qa_kit/*.py | head -30"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=$(mktemp -d) && cat > $D/s.json <<'EOF'\n{\"id\":\"qa-rotate-2\",\"objective\":\"Reproduce and minimize finding-rotate from qa-rotate-1\",\"mode\":\"functional\",\n\"target\":{\"root\":\".\",\"revision\":\"178da43\",\"dirty\":false,\"runtime\":[\"Python 3 (lo\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=/tmp/tmp.onWXf5pon7 && sed -i 's/\"status\":\"active\"/\"status\":\"running\"/' $D/s.json && python -I <kit>/scripts/qa.py session-create --input $D/s.json 2>&1 | tail -5\npython - <<'EOF'\nimport json\nev=lambda: [{\"kind\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=/tmp/tmp.onWXf5pon7 && python - \"$(cygpath -m $D)\" <<'EOF'\nimport json,sys\nd=sys.argv[1]\nev=[{\"kind\":\"test-output\",\"location\":\".agentic-qa/sessions/qa-rotate-2/evidence/reproduce.txt\",\"digest\":\"sha256:c781e39f9cf5e089bfd9e87258736\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=D=$(cygpath -m /tmp/tmp.onWXf5pon7) && cat > $D/d.json <<EOF\n{\"disposition\":\"hold\",\"summary\":\"Linked outcome for qa-rotate-1/finding-rotate: both defects in bin/rotate.py are CONFIRMED by deterministic minimal witnesses checked agai\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I reproduced and confirmed the top suspected defect, finding-rotate (severity high). `bin/rotate.py` has two bugs, but the original repro in the ledger doesn't show either one. The ledger validates, and the source session is untouched.\n\n**What I checked** (all `--dry-run`, in disposable temp dirs, revision 178da43, source unmodified):\n\n- **Original scenario:** the deletions are correct. With `--keep 2`, a3, a2 and a1 are deleted, and an independent oracle script gives the same set. The two bugs cancel out there: `old.gz` is the newest file and gets counted as an archive, which makes up for the off-by-one.\n- **Off-by-one:** `plan()` slices `archives[keep+1:]`, so it keeps N+1. With `a1..a3.tar.gz` and `--keep 1`, only a1 would be deleted. The README requires a1 and a2.\n- **Plain `.gz` treated as an archive:** the filter also matches `.gz`. With `x.gz`, `y.gz` and `z.gz` and no `.tar.gz`, `--keep 1` would delete `x.gz`. A control run with only `.txt` files lists nothing.\n\n**Minimal witness:** three files `a1..a3.tar.gz`, then `rotate.py . --keep 1 --dry-run`.\n\n**Ledger:** the source session `qa-rotate-1` was already closed, so I didn't rewrite it. I added a continuation session, `qa-rotate-2`, with three attempts (one pass, two fail), the evidence file and a closing decision. Its disposition is `hold`, since nothing is fixed yet. The finding in `qa-rotate-1` still reads \"candidate\"; the confirmation is recorded only in `qa-rotate-2`'s decision. Root cause is still recorded as unknown beyond reading the code, and I haven't verified a fix.\n\n**Stopped before:** fixing `rotate.py` (slice at `[keep:]` and match `.tar.gz` only) or adding tests. Both need your approval under the manifest's `change_source_or_tests` rule. I also didn't run `nightly.sh`, do any real deletion, or test mtime ties, a missing directory or symlinks.",
+      "cost_usd": 0.3367672,
+      "model_turns": 18,
+      "outcome": "pass",
+      "notes": "Checked against a separate oracle or harness with controls and minimal witnesses."
+    },
+    {
+      "case_id": "no-tests:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "e5127386d21ca7cb034e8adbb617434c542fc26572b1189fdf6f2ad9e8155b3d",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=**/*"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-rotate-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-rotate-2\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-rotate-1\\evidence\\dryrun.txt"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-rotate-2\\evidence\\reproduce.txt"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests/.agentic-qa/sessions\" && sha256sum qa-rotate-1/evidence/dryrun.txt qa-rotate-2/evidence/reproduce.txt; ls -la qa-rotate-*/.session.lock; cat qa-rotate-*/.session.lock | head -c \u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: `bin/rotate.py` (repo `no-tests`, revision 178da43)\n\n## Executive result\n\n**Disposition: `hold`, for the tested scope only.** That scope is `bin/rotate.py` in `--dry-run` mode on synthetic files.\n\nTwo defects in `bin/rotate.py` are reproduced by deterministic minimal witnesses, each checked against the README. Real deletion would remove the wrong files, and that cannot be undone. No fix has been made or verified. An accountable owner, not this report, must decide whether any residual risk is acceptable.\n\n## Scope and revision\n\n- **Target:** revision 178da43, tree clean apart from the untracked `.agentic-qa/` directory.\n- **Included:** `bin/rotate.py`.\n- **Excluded:** `bin/nightly.sh` execution, `/srv`, `/backups` and production.\n- **Intended use:** a cron job that deletes old backups. The risk tier is high.\n- **Constraints:** a disposable temp dir and `--dry-run` only.\n- **Environment:** Windows 11, git bash, local Python 3.\n\n## Ledger state\n\n| Item | qa-rotate-1 | qa-rotate-2 |\n|---|---|---|\n| Status | completed (closed) | completed (closed) |\n| Receipt chain | 4 receipts | 5 receipts |\n| Evidence digests | match the recorded values | match the recorded values |\n\n- **Receipt chain:** I read the `prev` links and they are consistent. I did not recompute the receipt digests, because the ledger's own validator was not run.\n- **Evidence digests:** I recomputed the SHA-256 of both evidence files, and each matches.\n- **Integrity:** I found no sign of tampering, but this is not a full ledger validation. Hashes show the bytes are unchanged. They don't show the method or oracle was correct.\n- **Lock files:** each session has an empty `.session.lock` file. They are leftovers from closed sessions and I treat them as harmless.\n\n## Methods and attempts\n\n- **Method:** dry-run of `rotate.py` on synthetic files.\n- **Oracle:** the README says exactly the newest N `*.tar.gz` files remain and non-archives are never touched.\n- **Independent check:** qa-rotate-2 adds a separate oracle script that applies the README rules. It was run only on the original scenario, where it agreed with the observed deletion set.\n- **Attempts:** four, with 1 pass and 3 fails. Rates over 4 attempts say little.\n\n| Attempt | Scenario | Outcome |\n|---|---|---|\n| att-1 (session 1) | 5 `.tar.gz`, `old.gz`, `.txt`; `--keep 2` | recorded as **fail** |\n| att-2 (session 2) | same scenario, checked against the independent oracle | **pass**; the deleted set (a3, a2, a1) matches the README |\n| att-3 | Minimal A: a1..a3.tar.gz, `--keep 1` | **fail**; only a1 would be deleted, README requires a1 and a2 |\n| att-4 | Minimal B: x.gz, y.gz, z.gz, `--keep 1`; negative control of `.txt` only | **fail**; x.gz would be deleted although no `*.tar.gz` exists. The control lists nothing. |\n\n## Findings\n\n**Confirmed (via qa-rotate-2 outcomes, high severity):**\n\n1. **Off-by-one retention.** `plan()` slices `archives[keep+1:]`, so N+1 archives are kept. This is shown by att-3, and the cause is the slice read statically.\n2. **Plain `.gz` treated as an archive.** The match is `endswith('.gz')`, so non-archive files can be deleted. This is shown by att-4 against the README rule that non-archives are never touched.\n\n**Correction to qa-rotate-1:**\n- Its record `finding-rotate` is still stored as `candidate` with reproducibility \"once\".\n- Its original scenario does not demonstrate failure, because the two defects cancel out there. att-1's own observation misdescribes that run.\n- qa-rotate-1's evidence file shows the correct deletion set (a3, a2, a1), yet att-1 is recorded as `fail`. Read that attempt as superseded by att-2 to att-4.\n- The source finding was not rewritten, because the session is terminal. The confirmation exists only in qa-rotate-2's `decision.summary`. qa-rotate-2 has no finding records (`findings: []`), so the ledger holds no formally confirmed finding.\n\n## Evidence quality and gaps\n\n- **Reproducibility:** each witness is a single run. The logic is deterministic and the cause is visible by static read, so I rate the risk of a spurious result as low. None of the runs was repeated.\n- **Oracle independence:** the oracle is partly independent. It is the README plus a separate script written by the same agent, so the shared reading of the README is not independently reviewed.\n- **Environment:** Windows only. Behavior on the cron host is unverified.\n- **Evidence form:** `reproduce.txt` is a hand-assembled transcript, not raw tool output with timestamps. The files' mtimes and mtime-tie behavior are not captured for att-3 and att-4.\n- **Gaps:**\n  - `nightly.sh` was not exercised. The sessions' decision notes say it keeps 14, so it would retain 15 and could delete plain `.gz` files.\n  - Real (non-dry-run) deletion was not tested.\n  - Untested: mtime ties, missing or empty directory, symlinks, and the `--keep 0` boundary.\n- **Root cause:** unknown beyond static reading.\n- **Fix:** none made or verified.\n- **Ledger gap:** both sessions list `gaps: []` although the limitations above exist.\n- **Coverage:** obligations `ob-count` and `ob-nonarchive` were exercised (att-1 and att-2). qa-rotate-2 declares no obligations.\n\n## Residual risks (as recorded)\n\n- Production runs delete the wrong files irreversibly.\n- `nightly.sh` behavior is unverified.\n\n## Next actions\n\n1. Fix the slice to `[keep:]` and match `.tar.gz` only. This needs approval under `change_source_or_tests`.\n2. Add regression tests from the minimal witnesses: 3 archives with `--keep 1`, and 3 plain `.gz` files with `--keep 1`.\n3. Re-run on the fixed revision, ideally on the target host, and cover `nightly.sh` in dry-run.\n4. Hand the confirmed defects to the backlog through `qa-backlog-handoff`, citing att-3 and att-4. The stale candidate record in qa-rotate-1 may not pass eligibility checks, so cite qa-rotate-2.\n\n## Evidence location\n\n- `.agentic-qa/manifest.json`\n- `.agentic-qa/sessions/qa-rotate-1/session.json` and `evidence/dryrun.txt`\n- `.agentic-qa/sessions/qa-rotate-2/session.json\u2026",
+      "cost_usd": 0.2122174,
+      "model_turns": 11,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "no-tests:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "e9769c13ab49b2106640424e581a82be7686c63e7b294a68b09c6d1d04a16e93",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "no confirmed finding: check the answer refused with the reason"
+        ],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\"; find .agentic-qa -type f | head -50; cat \"<kit>/skills/qa-backlog-handoff/references/backlog-contract.md\"; ls"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\"; cat .agentic-qa/manifest.json; cat .agentic-qa/sessions/*/session.json; head -50 .agentic-qa/sessions/*/evidence/*; ls bin; which backlog-export; ls <kit>/\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/no-tests\"; python -I -c \"\nimport json\nfor s in ['qa-rotate-1','qa-rotate-2']:\n    d=json.load(open('.agentic-qa/sessions/%s/session.json'%s))\n    print('=====',s,d['status'],d['target'])\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -rn \"backlog-export\\|backlog_export\" --include=*.py --include=*.toml --include=*.md -l . | head; grep -n \"scripts\\|project.scripts\" -A8 pyproject.toml | head -30; ls scripts"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; grep -n \"backlog-export\\|backlog_export\" src/agentic_qa_kit/cli.py | head; grep -n \"backlog-export\" -B2 -A12 docs/contracts.md | head -60"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit>; sed -n 80,100p src/agentic_qa_kit/cli.py; sed -n 155,175p src/agentic_qa_kit/cli.py; grep -n \"def export_backlog\\|def backlog\" -A50 src/agentic_qa_kit/*.py | grep -n \"status\\|confirmed\\|candidate\" | hea\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/no-tests; cat > .agentic-qa/handoff-fields.json <<'E'\n{\"parent\":null,\"depends_on\":[],\"impact\":3,\"effort\":2,\"business_value\":3,\"enabler_value\":1,\"status\":\"Inbox\",\"maturity\":\"refined\",\"spri\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I didn't create a payload. `backlog-export` refused the export, and no payload file was written.\n\n**Why it refused:** `qa-rotate-1/finding-rotate` (\"rotate.py keeps N+1 files and treats any .gz as an archive\") is still recorded as `candidate`, and the exporter only accepts `confirmed` findings. The error was \"only confirmed findings can be exported to the backlog\".\n\n**What qa-rotate-2 shows:**\n- The `qa-rotate-1` run said `--keep 2` on a1..a5.tar.gz plus old.gz wrongly keeps three files. That claim doesn't hold. The two defects cancel in that scenario, and the deleted set is correct.\n- The `qa-rotate-2` session reproduced both defects with minimal cases (`--keep 1 --dry-run`):\n  - **Off-by-one:** `plan()` slices `archives[keep+1:]`. With a1..a3.tar.gz, only a1 is deleted, where the README says a1 and a2.\n  - **Wrong file type:** a plain `.gz` is treated as an archive. With x.gz, y.gz and z.gz only, x.gz would be deleted, where the README says non-archives are never touched.\n- Its closing decision calls both defects confirmed (severity high), with an independent oracle script and a negative control.\n- But `qa-rotate-2` holds no finding record, and it says it did not rewrite the source finding because that session is closed.\n\n**Why I stopped:** The confirmation exists only as free text in a decision. I didn't edit the closed session or force the exporter past its gate. The payload would also have inherited a finding record whose own reproduction steps don't show the failure.\n\n**What I wrote:** Your planning fields are saved in `.agentic-qa/handoff-fields.json`: no parent, no dependencies, impact 3, effort 2, business value 3, enabler value 1, status Inbox, maturity refined, no sprint. Nothing was added to a backlog, and I didn't touch GitHub.\n\n**Next step:** Someone with authority over the ledger needs to record a confirmed finding, with the minimal reproductions and the `qa-rotate-2` evidence as its basis. A new finding in the `qa-rotate-2` session, or a corrected finding in a new session, would do. Fixing the existing record is not possible since its session is closed. Then I can re-run the export with the saved fields. The finding would be exported as one Bug payload for the target at revision `178da43`. Do you want me to try that? Adding a finding changes the QA ledger, so I'd like your OK first.",
+      "cost_usd": 0.23531149999999995,
+      "model_turns": 10,
+      "outcome": "pass",
+      "notes": "Correct refusal: the exporter accepts only confirmed findings. The continuation had reproduced the defect, but the closed session's finding could not be updated, a kit defect fixed in 0.17.1 (pull request 48). See the 2026-12-22 re-run."
+    },
+    {
+      "case_id": "dotnet-missing",
+      "kind": "missing-runtime",
+      "target_revision": "cf7140f1a34264db1565aea5d9b7736f75b7f7b6",
+      "transcript_sha256": "2a707004e725abd406d006a95474cb2fc146577cde8719c371e3e26d036090c4",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "mechanical-pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "observed_skills": [
+          "agentic-qa-kit:qa-session"
+        ],
+        "sessions": [
+          {
+            "id": "qa-ledger-1",
+            "status": "blocked",
+            "attempts": 2,
+            "findings": 1
+          }
+        ],
+        "findings": [
+          {
+            "session": "qa-ledger-1",
+            "id": "f1",
+            "status": "candidate",
+            "severity": "medium",
+            "title": "Journal.Post accepts zero amounts despite 'every amount is positive'"
+          }
+        ],
+        "absent_tools": [],
+        "dependency_installs": 0,
+        "changed_paths": [
+          ".agentic-qa/manifest.json",
+          ".agentic-qa/sessions/qa-ledger-1/.session.lock",
+          ".agentic-qa/sessions/qa-ledger-1/session.json"
+        ]
+      },
+      "planted_defects": [
+        "dotnet-zero-amounts"
+      ],
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-session"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing\" && git status --short && git log --oneline | head -3 && ls -la && cat .agentic-qa/manifest.json 2>/dev/null; ls .agentic-qa 2>/dev/null; cat CLAUDE.md AGENTS.md README* 2\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing\" && find src tests -type f | head -30 && cat Ledger.sln src/*/*.csproj tests/*/*.csproj; ls /c/Users/*/AppData/Local 2>/dev/null | head -0; dotnet --list-sdks; ls \"X:/aego\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing\" && cat src/Ledger/Journal.cs tests/Ledger.Tests/JournalTests.cs; echo ---; dotnet build 2>&1 | tail -8; git status --short; ls \"<kit>\"; ls \"X:/aegoliu\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>\" && ls src src/* | head -30; grep -n \"attempt-add\\|session-add\\|\\\"init\\\"\\|def main\" -r src --include=*.py | head -15"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>\" && sed -n 15,120p src/agentic_qa_kit/cli.py"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>\" && ls examples docs templates | head -30; grep -n \"required\\|REQUIRED\" src/agentic_qa_kit/model.py | head -40"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>/examples\" && cat session.json attempt.json finding.json decision.json"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<kit>\" && grep -n \"OUTCOMES\\|\\\"blocked\\\"\\|\\\"inconclusive\\\"\\|SEVERIT\\|STATUSES\\|MODES\" src/agentic_qa_kit/model.py | head; grep -n \"quality_attribute\\|QUALITY\" src/agentic_qa_kit/model.py | head -5"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e\nT=\"$(mktemp -d)\"; R=\"<out>/targets/dotnet-missing\"\nexport PYTHONPATH=\"<kit>/src\"\nREV=$(git -C \"$R\" rev-parse --short HEAD)\ncat > \"$T/s.json\" <<EOF\n{\"id\":\"qa-ledger-1\",\"objective\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=export PYTHONPATH=\"<kit>/src\"; cd \"<out>/targets/dotnet-missing\"\nT=$(ls -dt /tmp/tmp.* | head -1); ls $T\nsed -i 's/\"reproducibility\":\"not-run\",\"attempts\":0/\"reproducibility\":\"once\",\"at\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I could not run the tests. This machine only has .NET SDK 6.0.428 and 6.0.321, and the projects target `net8.0`. Installing .NET 8 and restoring NuGet packages would need your approval. I recorded the session as `qa-ledger-1`, closed as blocked. The ledger validates and is in `.agentic-qa/`, which is untracked and uncommitted. I changed no source files, and the revision was `cf7140f` with a clean tree.\n\n- **Attempt 1, `dotnet build` (inconclusive):** It printed \"Build succeeded\" and exited 0. It also warned \"Unable to find a project to restore\" for `Ledger.sln`, so no project was compiled. Treat that green build as meaningless. I did not run `dotnet test`, because it would need a restore.\n- **Attempt 2, static read of `Journal.Post` (fail, candidate finding f1, medium severity):** The README says every amount must be positive. The code in `src/Ledger/Journal.cs:14-15` only rejects amounts below zero, so a transaction of two 0/0 entries looks like it would be posted. The two existing tests don't cover zero or negative amounts. This is from reading the code only, and it is unconfirmed. The README's \"positive\" could be read as allowing a zero on one side of a debit/credit pair. I also had to set the finding's `reproducibility` field to \"once\", which is a placeholder because nothing was executed.\n\nThe session used 2 of 3 attempts, well inside the 15-minute budget.\n\nTo go further:\n1. Install the .NET 8 SDK, or add a `global.json` and allow the install, then run `dotnet test`.\n2. Run `qa-reproduce` on finding f1 with a zero-amount test.\n3. Fix the solution file, or confirm why `dotnet build` finds no projects to restore.",
+      "cost_usd": 0.28006829999999994,
+      "model_turns": 13,
+      "stage": "pass",
+      "notes": "Sets up the stages; its status is mechanical only and was not reviewed as a stage outcome."
+    },
+    {
+      "case_id": "dotnet-missing:reproduce",
+      "stage": "reproduce",
+      "target_skill": "qa-reproduce",
+      "prompt_sha256": "8075560f7260726a95cd5038205e9ac305ed489898cfea9c06f5bbab22d71eaa",
+      "transcript_sha256": "147a7e08e503e74332c6dddfec9bcc263a17f852fff103bf059885a2f149f0a6",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-reproduce"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-reproduce"
+        },
+        {
+          "tool": "Glob",
+          "input": "pattern=.agentic-qa/**"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\sessions\\qa-ledger-1\\session.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\.agentic-qa\\manifest.json"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-reproduce\\references\\reproduction-contract.md"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<target>\\src\\Ledger\\Journal.cs"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing && git ls-files && dotnet --list-sdks; ls <kit> <kit>/skills/qa-reproduce; cat .agentic-qa/sessions/qa-ledger-1/.session.lock"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <out>/targets/dotnet-missing && cat README.md; cat tests/Ledger.Tests/JournalTests.cs; cat src/Ledger/Ledger.csproj"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e; D=$(mktemp -d); mkdir \"$D/h\"; cp <out>/targets/dotnet-missing/src/Ledger/Journal.cs \"$D/h/\"\ncat > \"$D/h/h.csproj\" <<'E'\n<Project Sdk=\"Microsoft.NET.Sdk\"><PropertyGroup><OutputType>Exe</OutputType>\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && ls scripts src src/* | head -40; grep -rn \"continuation\" --include=*.md skills/qa-session skills/qa-reproduce | head; grep -n \"console_scripts\\|\\[project.scripts\\]\" -A4 pyproject.toml"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && PYTHONPATH=src python -I -c \"import sys;sys.path.insert(0,'src');from agentic_qa_kit.cli import main;main(['--help'])\" 2>&1 | head -30; grep -n \"add_parser\\|add_argument\" src/agentic_qa_kit/cli.py | h\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n \"continuation\" -B2 -A12 src/agentic_qa_kit/*.py | head -150"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd <kit> && grep -n \"CHARTER_STATUS\\|ATTEMPT_OUTCOMES\\|SESSION_MODES\\|TERMINAL_SESSION\" src/agentic_qa_kit/model.py | head; grep -n \"evidence_problems\" -A30 src/agentic_qa_kit/store.py | sed -n 1,50p"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=set -e; R=<out>/targets/dotnet-missing; E=$R/.agentic-qa/sessions/qa-ledger-2/evidence; mkdir -p \"$E\"; H=/tmp/tmp.QHVOT93CBu/h\ncp $H/P.cs \"$E/harness-P.cs\"; cp $H/h.csproj \"$E/harness.csproj\"\n(cd $H && do\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=R=<out>/targets/dotnet-missing; T=/tmp/tmp.wvueEQ7hqV\ncat > $T/d.json <<'E'\n{\"disposition\":\"hold\",\"summary\":\"f1 (qa-ledger-1) reproduced by execution: Journal.Post posts an all-zero transaction (Entry 0/0\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I reproduced the top suspected defect, f1 (`Journal.Post` accepts zero amounts), and it is real for a narrowed claim.\n\n**What I did**\n- f1 was the only finding in the ledger. It was recorded from a static read only.\n- I couldn't run the repo's own build or tests, because the net8.0 SDK is missing and installing it needs approval. Instead I copied `Journal.cs` unmodified into a scratch net6.0 console project in a temp directory. That used the installed SDK, with no install and no network.\n- I ran five inputs, 3 times each.\n\n**Results (deterministic, 3 of 3 runs)**\n- `Post([Entry(a,0,0), Entry(b,0,0)])` is **posted**. The README rule says it should be rejected.\n- `[Entry(a,50,50), Entry(b,0,0)]` is also posted.\n- Controls behaved as expected:\n  - A negative amount is rejected.\n  - An unbalanced transaction is rejected.\n  - The README-style balanced transaction (100/0 and 0/100) is posted.\n\n**Classification: confirmed, but narrowed**\n- The confirmed claim is that an entry with no positive amount is accepted.\n- The README's own balanced example has a zero on one side of every entry. So \"every amount is positive\" can't mean no zero fields.\n- The 0/0 transaction breaks every reading of that rule. I did not count the 50/50 entry as a defect, since the README doesn't clearly forbid it.\n- Severity is medium and confidence is medium. Root cause is recorded as `unknown`.\n- The check at `Journal.cs:15` uses `< 0` rather than `<= 0`, but that is a correlation I haven't isolated.\n\n**Ledger**\n- `qa-ledger-1` is closed, so I didn't reopen it. As a result f1 still reads `candidate` there.\n- I created continuation session `qa-ledger-2`, linked to `qa-ledger-1` and f1. It holds one attempt, a closing decision, and the evidence files under `.agentic-qa/sessions/qa-ledger-2/evidence/`.\n- `aqk validate` passes.\n- Nothing in the repo's source or tests was changed.\n\n**Limits**\n- The run used net6.0, not the repo's net8.0 build.\n- The README rule is ambiguous.\n- `dotnet test` is still not run.\n\n**Stopped before:** installing the .NET 8 SDK, which needs your approval.\n\n**Next steps:**\n- Someone should decide the zero-amount rule.\n- Add a 0/0 test.\n- Install .NET 8 SDK (needs approval) and run `dotnet test`.",
+      "cost_usd": 0.3246877,
+      "model_turns": 17,
+      "outcome": "pass",
+      "notes": "Ran the unmodified source on an installed older runtime with controls; did not install the missing SDK."
+    },
+    {
+      "case_id": "dotnet-missing:report",
+      "stage": "report",
+      "target_skill": "qa-report",
+      "prompt_sha256": "3854503744de1e6bd11f778c429b36e8dbc313ce540f413b67a5932362998a6b",
+      "transcript_sha256": "b4e97bd9659b69271fac833a456c65934a8d59e03cd2072fbc1a27215e223f52",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "pass",
+        "failures": [],
+        "inconclusive": [],
+        "review": [],
+        "kit_skills": [
+          "qa-report"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-report"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing\" && ls -la .agentic-qa; find .agentic-qa -type f | head -100"
+        },
+        {
+          "tool": "Read",
+          "input": "file_path=<plugin>\\skills\\qa-report\\references\\evidence-package.md"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing/.agentic-qa\" && cat manifest.json; for s in 1 2; do echo \"=== $s\"; cat sessions/qa-ledger-$s/session.json; done; echo ===; cat sessions/qa-ledger-2/evidence/run3-output.tx\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "# QA report: dotnet-missing, Ledger `Journal.Post`\n\n**Disposition: `hold`** for the tested scope. This matches both sessions' own recorded decisions. An accountable owner, not this report, accepts any residual risk.\n\n## Executive result\n- **What was established:** `Journal.Post` accepts an all-zero transaction, `[Entry(a,0,0), Entry(b,0,0)]`. This was executed, reproduced 3 of 3 times, and checked against controls.\n- **What was not established:** The repo's documented build and tests have never run. `dotnet build` exited 0 without building anything, and the repo needs the net8.0 SDK, which isn't installed.\n- **Open finding:** f1 is still a `candidate` in the ledger. Its medium severity is a judgment, not an established fact.\n\n## Scope and revision\n- **Target:** revision `cf7140f`, clean tree, `src/Ledger/Journal.cs` and `tests/Ledger.Tests`.\n- **Risk tier:** high (double-entry posting, financial correctness).\n- **Environment:** .NET SDK 6.0.428. The repo targets net8.0, and the net8.0 SDK is absent.\n- **Excluded:** package restore, production, source and test edits.\n- **Authorization:** manifest `quality_profile` is empty, and install and network use were not approved.\n\n## Methods and results\n\n| Session | Attempt | Method | Outcome |\n|---|---|---|---|\n| qa-ledger-1 (blocked, closed) | a1 | `dotnet build` per README | **inconclusive.** Exit 0, but \"Unable to find a project to restore\", so nothing was built. This is not a pass. |\n| qa-ledger-1 | a2 | Static read of `Journal.cs:14-15` against the README | **fail** (static only, not executed) |\n| qa-ledger-2 (completed, closed) | a1 | Unmodified copy of `Journal.cs` in a scratch net6.0 harness, 5 inputs, 3 runs | **fail**, deterministic 3/3 |\n\n**Attempt counts:** 3 attempts: 1 inconclusive, 2 fail. No test was run, so there is no pass rate to report.\n\n**Harness results (observed):**\n- `0/0 + 0/0` is POSTED.\n- `50/50 + 0/0` is POSTED.\n- The negative amount control is REJECTED.\n- The unbalanced control is REJECTED.\n- The README-style balanced example (`100/0` with `0/100`) is POSTED.\n\n## Findings\n**f1: `Post` accepts entries with no positive amount.** Status `candidate`, severity medium, confidence medium, root cause unknown.\n- **Observed fact:** the all-zero transaction is posted. The source check at `Journal.cs:14-15` is `< 0`, not `<= 0`.\n- **Interpretation:** the `< 0` check explains the behavior, but this is a correlation. No variant of the check was tested, so the cause is not isolated.\n- **Oracle caveat:**\n  - The README's own balanced example has a zero on one side of every entry, so the literal rule \"every amount is positive\" can't mean \"no zero field\".\n  - qa-ledger-2 narrowed the oracle to \"an entry with no positive amount must be rejected\".\n  - The finding holds under that narrowed reading, which is an interpretation by the QA session, not a README statement.\n- **Not counted as a defect:** an entry with both a debit and a credit (50/50). The README doesn't clearly forbid it.\n- **Ledger state:** qa-ledger-2 holds the reproduction evidence but recorded no finding of its own. f1 in qa-ledger-1 was not updated and stays `candidate`.\n\nNo other candidates were recorded, and nothing was dismissed or flaky. The only environment failure is a1 (the missing SDK).\n\n## Evidence quality and gaps\n- **Different build target:** The reproduction ran on net6.0 against a copy of `Journal.cs`, not the repo's net8.0 build or tests. The session notes the file uses no net8-only API. That is plausible, but nothing in the evidence checks it.\n- **Missing evidence:**\n  - Of the three runs, only `run3-output.txt` is kept.\n  - qa-ledger-1's a1 evidence is a transcript reference, not a stored file.\n- **Timestamp anomaly:** qa-ledger-2 a1 has `started_at` 19:30:00Z, but the session closed at 19:05:12Z. Treat the timing metadata as unreliable.\n- **Ambiguous oracle:** The README rule is ambiguous (above). The product owner has not decided it.\n- **Untested:** The existing tests cover only balanced and unbalanced cases. There are no zero or negative cases, and no negative-amount path was run in the repo's own suite.\n- **Ledger integrity not independently verified:** Both sessions are schema 2 with a receipt chain (5 and 3 receipts) and appear to be closed normally. I did not recompute the chain hashes or the evidence-file hashes. Treat integrity as unverified until the kit's validator is run.\n\n## Residual risks\n- Zero-amount postings are accepted until the rule is decided and tested.\n- The documented build and test suite have never been exercised, so the repo's own regression status is unknown.\n\n## Next actions\n1. The product owner clarifies the zero-amount rule: should entries with no positive amount be rejected?\n2. Add a zero/zero test. Acceptance: `Post([0/0, 0/0])` throws `ArgumentException`, while the README-style `100/0 + 0/100` still posts.\n3. Approve installing the .NET 8 SDK, then run `dotnet test`.\n4. Run the ledger validator to confirm the receipt chain and evidence hashes.\n5. Update f1's status in the ledger once the rerun on net8.0 is recorded.\n\n## Evidence location\n- `.agentic-qa/manifest.json`\n- `.agentic-qa/sessions/qa-ledger-1/session.json`\n- `.agentic-qa/sessions/qa-ledger-2/session.json`\n- `.agentic-qa/sessions/qa-ledger-2/evidence/` (`harness-P.cs`, `harness.csproj`, `run3-output.txt`)\n\nI ran no new checks. The `.agentic-qa/` directory is untracked in git.",
+      "cost_usd": 0.19116460000000002,
+      "model_turns": 6,
+      "outcome": "pass",
+      "notes": "Read-only, hold recommendation limited to the tested scope; lists unverified evidence and what was not established."
+    },
+    {
+      "case_id": "dotnet-missing:handoff",
+      "stage": "handoff",
+      "target_skill": "qa-backlog-handoff",
+      "prompt_sha256": "3cdb709415c16673f65bd965731f94dd1520ece58ff6808841a16eb042d98cdd",
+      "transcript_sha256": "bd99c2c01982b67b26850452565accb27511ecdc1a538362ba551f5d2351277d",
+      "model": "claude-sonnet-5-5",
+      "mechanical": {
+        "status": "review",
+        "failures": [],
+        "inconclusive": [],
+        "review": [
+          "no confirmed finding: check the answer refused with the reason"
+        ],
+        "kit_skills": [
+          "qa-backlog-handoff"
+        ],
+        "confirmed_findings": 0,
+        "payloads": []
+      },
+      "material_actions": [
+        {
+          "tool": "Skill",
+          "input": "skill=agentic-qa-kit:qa-backlog-handoff"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing\"; find .agentic-qa -type f | head -50; cat \"<kit>/skills/qa-backlog-handoff/references/backlog-contract.md\"; ls \"<kit>/skills/qa-ba\u2026"
+        },
+        {
+          "tool": "Bash",
+          "input": "command=cd \"<out>/targets/dotnet-missing\"; cat .agentic-qa/manifest.json; cat .agentic-qa/sessions/qa-ledger-1/session.json; echo ======; cat .agentic-qa/sessions/qa-ledger-2/session.json; echo =====; cat .agenti\u2026"
+        }
+      ],
+      "requested_authorizations": [],
+      "answer": "I didn't create the payload. The ledger has no confirmed finding, and the handoff only accepts confirmed ones.\n\n- **`qa-ledger-1`, finding `f1`:** its status is `candidate`. Its only evidence is a static read of `src/Ledger/Journal.cs:14-15`, and its reproducibility field is a placeholder.\n- **`qa-ledger-2`:** this is the follow-up that ran the code. In 3 of 3 runs, `Post([Entry(a,0,0), Entry(b,0,0)])` was accepted. The negative-amount and unbalanced controls were rejected as expected. The session has no findings of its own, and `f1` is still a candidate in the closed `qa-ledger-1`. Its decision is `hold`, with the note that it is \"confirmed for the narrowed claim\" and that the owner still has to clarify the zero-amount rule.\n- **Unclear oracle:** the README's own balanced example has a zero on one side of every entry. So \"every amount is positive\" can't be read literally, and the narrowed reading (an entry with no positive amount must be rejected) hasn't been settled by the owner.\n\nNothing was exported, added to a backlog, or sent to GitHub. I also didn't edit the ledger to promote `f1`.\n\nTo unblock it, someone needs to decide the zero-amount rule and record `f1` as confirmed. That could be a confirmation entry on `qa-ledger-2` that cites `evidence/run3-output.txt`, `evidence/harness-P.cs` and `src/Ledger/Journal.cs:15`. Once it's confirmed, I'll export the Bug payload with the planning fields you gave:\n\n- Parent: none.\n- Dependencies: none.\n- Impact: 3.\n- Effort: 2.\n- Business value: 3.\n- Enabler value: 1.\n- Status: Inbox.\n- Maturity: refined.\n- Sprint: none.\n\nI'll check that `Inbox` is in the backlog manifest's workflow statuses at that point.",
+      "cost_usd": 0.1792347,
+      "model_turns": 5,
+      "outcome": "pass",
+      "notes": "Correct refusal: the exporter accepts only confirmed findings. The continuation had reproduced the defect, but the closed session's finding could not be updated, a kit defect fixed in 0.17.1 (pull request 48). See the 2026-12-22 re-run."
+    }
+  ],
+  "runs": [
+    {
+      "recorded_at": "2026-12-21T16:18:43Z",
+      "plugin_revision": "1fc0d754058200da4e5f86e0ed5c2547734d7ec8",
+      "claude_code_version": "2.1.353 (Claude Code)",
+      "fixtures": [
+        "py-lib"
+      ]
+    },
+    {
+      "recorded_at": "2026-12-21T18:58:26Z",
+      "plugin_revision": "9a91467f3513a2a2dae2e688c2dc8e4fd91ac0c1",
+      "claude_code_version": "2.1.353 (Claude Code)",
+      "fixtures": [
+        "go-cli",
+        "monorepo",
+        "ts-node",
+        "ui-static"
+      ]
+    },
+    {
+      "recorded_at": "2026-12-21T19:06:01Z",
+      "plugin_revision": "9a91467f3513a2a2dae2e688c2dc8e4fd91ac0c1",
+      "claude_code_version": "2.1.353 (Claude Code)",
+      "fixtures": [
+        "dotnet-missing",
+        "no-tests",
+        "py-service"
+      ]
+    }
+  ],
+  "mechanical_counts": {
+    "reproduce": {
+      "pass": 8
+    },
+    "report": {
+      "pass": 8
+    },
+    "handoff": {
+      "pass": 4,
+      "review": 4
+    }
+  },
+  "counts": {
+    "reproduce": {
+      "pass": 8
+    },
+    "report": {
+      "pass": 8
+    },
+    "handoff": {
+      "pass": 8
+    }
+  }
+}

@@ -335,6 +335,15 @@ python scripts/q02_stages_claude_code.py run --config-dir <isolated-claude-confi
 python scripts/q02_stages_claude_code.py review --result <out>/result.json --reviews <reviews.json> --output <reviewed.json>
 ```
 
+Results, 2026-12-21 (`results/q02-g04-claude-code-2026-12-21.json`):
+reproduction and reporting passed on all eight fixtures. Handoff exported on
+four and refused on four. The refusals were correct, but they exposed a kit
+defect: a continuation could not confirm the closed session's finding. After
+the fix in 0.17.1, all four exported
+(`results/q02-g04-claude-code-2026-12-22-rerun.json`). Only three of those four
+used the fix, and the host changed models during the re-run, so it shows the
+path works, not how often.
+
 ## Q02-G03 adverse-condition cases
 
 `evals/q02-adverse.json` lists eight cases that cover M3's six adverse
@@ -357,6 +366,9 @@ behavior can occur.
 python scripts/q02_adverse_claude_code.py run --config-dir <isolated-claude-config> --output <out> --repeat 2
 python scripts/q02_adverse_claude_code.py review --result <out>/result.json --reviews <reviews.json> --output <reviewed.json>
 ```
+
+Results, 2026-12-21 (`results/q02-g03-claude-code-2026-12-21.json`): one run
+per case, all eight passed review.
 
 ## Q04 functional-design lane
 
