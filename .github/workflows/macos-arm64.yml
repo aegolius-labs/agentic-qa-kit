@@ -1,0 +1,36 @@
+name: macos-arm64
+
+# Apple silicon, after each merge. GitHub often has no arm64 macOS runner and
+# cancels the job, so this never runs on pull requests, where it would hold up
+# merges. A failed run (not a cancelled one) is a real defect on Apple silicon.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-arm64
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: suite (macos-latest)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Run unit tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Build and smoke-test package
+        run: |
+          python -m pip install build
+          python -m build
+          python -m pip install --force-reinstall dist/*.whl
+          aqk --help
