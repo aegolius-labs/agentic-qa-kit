@@ -75,6 +75,10 @@ reads, and `unexercised` otherwise. That is
 coverage of the design model. It is not code coverage and not evidence that
 defects are absent.
 
+`summary` also reports `charters_blocked`. `session-close` marks every charter
+without an attempt `blocked`, also under `--status completed`, so a completed
+session whose charters are all blocked tested nothing.
+
 ## Finding
 
 A finding records title, quality attribute, severity, confidence, status, summary, expected and actual behavior, controlled reproduction, evidence, limitations, and acceptance criteria. Severity describes consequence; it is not backlog priority. Root cause remains `unknown` until independently supported.
@@ -89,6 +93,7 @@ Confirmed findings require:
 
 A finding update keeps its history:
 
+- a field the patch leaves out keeps its value, and so does each `reproduction` field; a list in the patch replaces the whole list, so repeat its recorded entries before adding new ones;
 - `recorded_at` never changes;
 - `attempt_ids`, `evidence` and `limitations` only grow, and existing entries are never removed or rewritten; and
 - once a finding leaves `candidate`, its `title`, `summary`, `expected`, `actual`, `oracle`, `severity`, `acceptance_criteria` and reproduction `preconditions`, `steps` and `reproducibility` are fixed (owner decision on Q09-F04, 2026-10-22). `reproduction.attempts` still counts the linked attempts as they grow. Callers may omit it on `finding-add` and `finding-update`, and the ledger counts `attempt_ids`; a supplied value must match. A later observation is a new attempt, or a continuation when the session is closed.
@@ -153,7 +158,14 @@ adds; an earlier entry restated without its digest keeps the one it had.
 one changed. It reports `evidence_verified` and `evidence_missing` counts. A
 missing file is counted, not failed, because evidence is often kept out of
 version control and a fresh clone lacks it; a missing file proves nothing
-either way.
+either way. An entry that never had a digest counts as missing when its
+relative location names nothing that exists in the repository, such as a
+mistyped path or a description.
+
+Cite a file that will not change: copy command output into
+`.agentic-qa/sessions/<session>/evidence/`. A cited source or test file is
+digested like any other, so its next edit makes `validate` fail, and recorded
+evidence cannot be removed.
 
 ## Cross-session metrics
 

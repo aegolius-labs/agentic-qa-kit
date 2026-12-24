@@ -50,7 +50,7 @@ def build_backlog_item(
     preconditions = "\n".join(f"- {value}" for value in reproduction["preconditions"]) or "- None recorded"
     steps = "\n".join(f"{index}. {value}" for index, value in enumerate(reproduction["steps"], start=1))
     resolution = _resolution_lines(finding, continuation)
-    attempts = f"{reproduction['attempts']} attempts"
+    attempts = f"{reproduction['attempts']} attempt{'' if reproduction['attempts'] == 1 else 's'}"
     entries = list(finding["evidence"])
     if resolution:
         # The finding counts and cites only its own session's attempts.

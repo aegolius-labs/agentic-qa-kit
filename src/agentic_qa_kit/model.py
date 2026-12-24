@@ -102,10 +102,14 @@ def stable_id(prefix: str, payload: Any, length: int = 12) -> str:
 
 def read_json(path: Path) -> dict[str, Any]:
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
+        # From bytes, json detects UTF-8, UTF-16 and UTF-32 with or without a
+        # byte-order mark; Windows PowerShell writes several of these.
+        value = json.loads(path.read_bytes())
     except FileNotFoundError as exc:
         raise ValidationError(f"JSON file does not exist: {path}") from exc
-    except json.JSONDecodeError as exc:
+    except OSError as exc:
+        raise ValidationError(f"cannot read {path}: {exc.strerror or exc}") from exc
+    except ValueError as exc:  # also covers text that is not valid Unicode
         raise ValidationError(f"Invalid JSON in {path}: {exc}") from exc
     if not isinstance(value, dict):
         raise ValidationError(f"Expected a JSON object in {path}")
