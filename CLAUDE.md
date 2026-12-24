@@ -28,7 +28,8 @@ dispositions:
 
 This kit supplies the evidence for that choice: the confirmed finding, its
 reproduction and its limitations. The ledger has no disposition field for it,
-and the contract between the two repositories (Seam B) is not built yet.
+and it can't export findings to the framework yet. The framework's side of that
+contract (Seam B) is built: `aqk-findings` version 1. This kit's side is Q17.
 Emitting a Bug payload for a defect that belongs to an existing accepted node
 creates a second competing record of the same work and is a contract violation,
 so inside a full pipeline do not hand off a Bug before the framework has chosen.

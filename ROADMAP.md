@@ -144,8 +144,8 @@ Questions the owner settled on 2026-12-21, each as proposed:
    gate 1.0? Decided: no. They add guidance and fields without breaking the
    stable surface, so they ship as minor releases after 1.0.
 2. Does Seam B (Q17) gate 1.0? Decided: no. The framework owns the contract
-   and has not built it (`aio-agentic-sdlc` ROADMAP M5). The kit ships 1.0
-   standalone, and Q17 lands as a minor release once the contract exists.
+   (`aio-agentic-sdlc` ROADMAP M5) and built its side on 2026-12-21. The kit
+   ships 1.0 standalone, and Q17 lands as a minor release.
 3. Does the Codex lane (Q10) gate 1.0? The critical path says Q10 rejoins
    before release. Decided: no. Codex stays supported, its weaker evidence is
    a stated limitation, and Q10 continues after 1.0.
@@ -453,10 +453,10 @@ ledger-chaining hazard (Q02-F01) and a measured payload-discovery cost for Q07
 
 ### Q17 - Supply evidence across Seam B
 
-- **Status:** Not started; blocked on the contract. Added 2026-11-11.
+- **Status:** Not started. No longer blocked: the framework built the contract, `aqk-findings` version 1, and its fixture on 2026-12-21. Added 2026-11-11.
 - **Importance:** High
 - **Complexity:** Medium
-- **Depends on:** `aio-agentic-sdlc` ROADMAP M5 defining the Seam B contract and fixture
+- **Depends on:** `aio-agentic-sdlc` ROADMAP M5 defining the Seam B contract and fixture (done)
 - **Approach:** Export a confirmed finding in the versioned form the framework reads, with a fixture held byte-identical in both repositories as for Seam A. The framework chooses and records the disposition; this kit adds no disposition of its own. Q09's done-when had the kit disposition its own defects, which was written before that decision.
 - **Done when:** The framework can read a confirmed finding from this kit's export, map it to an Intention node or report it unmapped, and the standalone Bug handoff is unchanged.
 
