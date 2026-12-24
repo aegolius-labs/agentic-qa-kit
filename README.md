@@ -36,7 +36,7 @@ Follow up with requests such as:
 
 - "Reproduce the candidate finding and tell me if it is real."
 - "Close the session and give me the QA report."
-- "Make a backlog Bug from the confirmed finding." You supply its impact, effort
+- "Make a backlog Bug from each confirmed finding." You supply the impact, effort
   and business value.
 
 ### What it leaves in your project
@@ -106,8 +106,8 @@ python scripts/qa.py metrics --root PATH_TO_TARGET --by quality-attribute
 python scripts/qa.py backlog-export SESSION_ID FINDING_ID --root PATH_TO_TARGET --input backlog-fields.json
 ```
 
-[examples/](examples/) has a payload for each input except the patch, which holds
-only the fields to change. [docs/contracts.md](docs/contracts.md) has the rules.
+[examples/](examples/) has a payload for each input. `finding-update.json` is the
+`patch.json` above and holds only the fields to change. [docs/contracts.md](docs/contracts.md) has the rules.
 
 Generated target-project state lives under `.agentic-qa/`. A session record binds scope, target revision, charters, attempts, findings, limitations, and decision state. The engine records evidence supplied by the agent; it never turns a tool exit code into a business verdict by itself.
 

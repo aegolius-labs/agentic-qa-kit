@@ -22,6 +22,8 @@ computed version and promotes that section when it publishes.
 - A mistyped session ID or a rejected continuation leaves no folder behind, a
   mistyped `--root` is refused instead of created, and the errors for a missing
   ledger or session say so.
+- `examples/` gains the two finding updates, one within an open session and one
+  that settles a closed session's candidate.
 - The skills say where payload shapes are, how to close a session, and to cite
   copied output as evidence instead of a file that will change.
 

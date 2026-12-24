@@ -17,6 +17,8 @@ Repeated execution is not always necessary when one valid execution proves a det
 
 ## Updating the finding
 
+Payload shapes are in the plugin root's `examples/`, two levels above the skill's folder: `attempt.json`, `finding-update.json`, and `finding-resolution.json` for a closed session's candidate.
+
 `finding-update` takes a patch, and an omitted field keeps its value. A list replaces the old one, and `attempt_ids`, `evidence` and `limitations` may only grow: repeat the recorded entries in order, then add new ones. Cite test output copied into the session's `evidence/` folder, not the test file. The ledger digests a cited file, so a later edit to it fails `validate`.
 
 ## Minimization rules

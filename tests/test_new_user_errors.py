@@ -15,7 +15,12 @@ from agentic_qa_kit.store import KitStore
 
 from tests.helpers import attempt_input, candidate_finding, decision, session_input
 
-QA = Path(__file__).resolve().parents[1] / "scripts" / "qa.py"
+ROOT = Path(__file__).resolve().parents[1]
+QA = ROOT / "scripts" / "qa.py"
+
+
+def example(name: str) -> dict:
+    return json.loads((ROOT / "examples" / f"{name}.json").read_text(encoding="utf-8"))
 
 
 class NewUserErrorTests(unittest.TestCase):
@@ -104,6 +109,26 @@ class NewUserErrorTests(unittest.TestCase):
             "qa-example", candidate_finding()["id"], {"reproduction": {"reproducibility": "always"}}
         )["reproduction"]
         self.assertEqual({**before, "reproducibility": "always"}, after)
+
+    def test_finding_update_examples_work_as_written(self) -> None:
+        repeat = {**example("attempt"), "id": "attempt-repeat"}
+        for name in ("finding-update", "finding-resolution"):
+            with self.subTest(name), tempfile.TemporaryDirectory() as temporary:
+                store = KitStore(temporary)
+                store.initialize()
+                store.create_session(example("session"))
+                store.add_attempt("qa-example", example("attempt"))
+                store.add_finding("qa-example", {**example("finding"), "status": "candidate"})
+                if name == "finding-update":
+                    store.add_attempt("qa-example", repeat)
+                else:
+                    store.close_session("qa-example", "completed", example("decision"))
+                    link = {"session_id": "qa-example", "finding_id": "finding-rounding"}
+                    store.create_session({**example("session"), "id": "qa-example-continuation", "continuation_of": link})
+                    store.add_attempt("qa-example-continuation", repeat)
+                updated = store.update_finding("qa-example", "finding-rounding", example(name))
+                self.assertEqual("confirmed", updated["status"])
+                self.assertEqual(["Default currency configuration"], updated["reproduction"]["preconditions"])
 
     def test_summary_shows_that_a_completed_session_tested_nothing(self) -> None:
         self._start()

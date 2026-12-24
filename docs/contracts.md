@@ -32,7 +32,7 @@ A session binds:
 - inclusion/exclusion scope and context;
 - charters with risks, methods, oracles, budgets, and stop conditions;
 - attempt-level records;
-- findings and evidence gaps; and
+- findings, and the evidence gaps known when it was created (later ones go in the closing decision's limitations and residual risks, and `summary` does not count them under `gaps`); and
 - a final disposition with limitations when closed.
 
 ### Production modes
