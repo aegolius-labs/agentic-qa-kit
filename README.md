@@ -104,8 +104,9 @@ item names the roadmap entry that tracks it.
   plan and confirmation rules.
 - **No return path into aio-agentic-sdlc yet.** Inside that framework, a
   finding should usually reopen the responsible Intention node instead of
-  becoming a Bug, and the framework makes that choice. That contract (Seam B,
-  Q17) is not built on either side, so today the kit hands off Bugs only.
+  becoming a Bug, and the framework makes that choice. The framework's side of
+  that contract (Seam B) is built: `aqk-findings` version 1. This kit's export
+  (Q17) is not, so today the kit hands off Bugs only.
 - **Known open findings** are tracked in [ROADMAP.md](ROADMAP.md), including
   the Q09 self-QA results.
 
