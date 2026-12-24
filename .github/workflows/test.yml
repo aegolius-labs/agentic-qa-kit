@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         # Every minor version pyproject.toml claims. The classifiers must list
         # the same set; tests/test_supported_platforms.py fails if they drift.
         python: ["3.11", "3.12", "3.13", "3.14"]
@@ -42,6 +42,51 @@ jobs:
           python -m pip install --force-reinstall dist/*.whl
           aqk --help
 
+  # GitHub's hosted arm64 macOS runners (macos-latest) are scarce, and a job that
+  # waits too long for one is cancelled. The kit is pure Python, so this uses the
+  # Intel runners, and one job for every version needs one runner, not four.
+  # macos-arm64.yml covers Apple silicon after each merge.
+  macos:
+    name: suite (macos-26-intel)
+    runs-on: macos-26-intel
+    env:
+      PYTHON_VERSIONS: |
+        3.11
+        3.12
+        3.13
+        3.14
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSIONS }}
+      - name: Run every check on each Python version
+        run: |
+          failed=""
+          for version in $PYTHON_VERSIONS; do
+            echo "=== Python $version ==="
+            "python$version" -m venv "$RUNNER_TEMP/venv-$version"
+            # A separate shell per version, so one failure doesn't hide the rest.
+            PATH="$RUNNER_TEMP/venv-$version/bin:$PATH" EXPECTED="$version" bash -euo pipefail -c '
+              python -c "import os, sys; assert \"%d.%d\" % sys.version_info[:2] == os.environ[\"EXPECTED\"], sys.version"
+              PYTHONPATH=src python -m unittest discover -s tests -v
+              python scripts/qa.py --help
+              python scripts/budgets.py --check
+              rm -rf dist build
+              python -m pip install build
+              python -m build
+              python -m pip install --force-reinstall dist/*.whl
+              aqk --help
+            ' || failed="$failed $version"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::macOS checks failed on Python$failed"
+            exit 1
+          fi
+
   plugin:
     name: plugin and skill validation
     runs-on: ubuntu-latest
@@ -57,15 +102,17 @@ jobs:
 
   # One stable check name for branch protection, whatever the matrix holds.
   test:
-    needs: [suite, plugin]
+    needs: [suite, macos, plugin]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Require every platform and the plugin validation to pass
         env:
           SUITE: ${{ needs.suite.result }}
+          MACOS: ${{ needs.macos.result }}
           PLUGIN: ${{ needs.plugin.result }}
         run: |
-          echo "suite=$SUITE plugin=$PLUGIN"
+          echo "suite=$SUITE macos=$MACOS plugin=$PLUGIN"
           test "$SUITE" = success
+          test "$MACOS" = success
           test "$PLUGIN" = success
