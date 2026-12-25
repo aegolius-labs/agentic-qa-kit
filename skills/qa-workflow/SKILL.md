@@ -8,7 +8,7 @@ description: Orchestrate a complete or resumable evidence-centered QA workflow a
 Treat quality as a contextual claim supported by bounded evidence. A green check is not defect absence, and automation does not own residual risk.
 
 1. Read repository instructions and establish the exact target, requested outcome, available time/tool budget, and current authorization. Inspect before asking questions that the repository can answer.
-2. Locate the plugin root and its `scripts/qa.py`. If the target has no `.agentic-qa/manifest.json`, initialize it only when the requested workflow calls for persistent session evidence; otherwise keep a transient plan and say that evidence was not persisted.
+2. Locate the plugin root, two levels above this skill's folder, and its `scripts/qa.py` (Python 3.11+). Take payload shapes from its `examples/`, not from guesses. If the target has no `.agentic-qa/manifest.json`, initialize it only when the requested workflow calls for persistent session evidence; otherwise keep a transient plan and say that evidence was not persisted.
 3. Choose the smallest viable path:
    - Full: discovery -> risk/claim profile -> charters -> attempts -> candidate findings -> reproduction -> report -> optional backlog handoff.
    - Partial: enter at the requested stage, load only its prerequisites, and preserve links to any existing session.

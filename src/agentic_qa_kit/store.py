@@ -86,7 +86,10 @@ def _check_finding_history(current: dict[str, Any], updated: dict[str, Any]) -> 
     for field in APPEND_ONLY_FINDING_FIELDS:
         before = current.get(field) or []
         if updated[field][: len(before)] != before:
-            raise ValidationError(f"finding.{field} is append-only; existing entries cannot be removed or changed")
+            raise ValidationError(
+                f"finding.{field} is append-only; existing entries cannot be removed or changed: "
+                "repeat them in order, then add the new ones"
+            )
     if current["status"] != "candidate":
         for field in SETTLED_FINDING_FIELDS:
             if updated.get(field) != current.get(field):
@@ -177,6 +180,8 @@ class KitStore:
         return self.manifest_path
 
     def load_manifest(self) -> dict[str, Any]:
+        if not self.manifest_path.exists():
+            raise ValidationError(f"no QA ledger in {self.root}; run `init` first")
         payload = read_json(self.manifest_path)
         validate_manifest(payload)
         return payload
@@ -210,9 +215,23 @@ class KitStore:
         return self.sessions_root / session_id / "session.json"
 
     def session_lock(self, session_id: str):
-        """Serialize writers to one session; every read-modify-write holds it."""
+        """Serialize writers to one session; every read-modify-write holds it.
+
+        Creates the session's directory, so a write to an existing session
+        goes through `_existing_session_lock`.
+        """
 
         return exclusive_lock(self.session_path(session_id).with_name(".session.lock"))
+
+    def _existing_session_lock(self, session_id: str):
+        """Lock a session that must already exist; a mistyped ID leaves no directory behind."""
+
+        self._require_session(session_id)
+        return self.session_lock(session_id)
+
+    def _require_session(self, session_id: str) -> None:
+        if not self.session_path(session_id).exists():
+            raise ValidationError(f"unknown session ID: {session_id}")
 
     def create_session(self, input_payload: dict[str, Any]) -> dict[str, Any]:
         self.load_manifest()
@@ -224,10 +243,11 @@ class KitStore:
                 "session.production_authorization.expires_at has passed; ask the approver to renew it before starting"
             )
         path = self.session_path(session["id"])
+        # Before the lock, which creates the directory. A terminal source stays terminal.
+        self._validate_continuation(session)
         with self.session_lock(session["id"]):
             if path.exists():
                 raise ValidationError(f"session already exists: {session['id']}")
-            self._validate_continuation(session)
             self._commit(session, "session-create", None)
         return session
 
@@ -282,6 +302,7 @@ class KitStore:
             raise ValidationError(f"finding.resolved_by references unknown attempts: {', '.join(unknown)}")
 
     def load_session(self, session_id: str) -> dict[str, Any]:
+        self._require_session(session_id)
         payload = read_json(self.session_path(session_id))
         validate_session(payload)
         return payload
@@ -316,10 +337,24 @@ class KitStore:
 
         if "://" in location or Path(location).is_absolute():
             return None
-        resolved = (self.root / location).resolve()
-        if self.root not in resolved.parents or not resolved.is_file():
+        try:
+            resolved = (self.root / location).resolve()
+            if self.root not in resolved.parents or not resolved.is_file():
+                return None
+        except (OSError, ValueError):  # a description, not a path the system accepts
             return None
         return resolved
+
+    def _names_missing_file(self, location: str) -> bool:
+        """Whether a location points inside the repository at nothing that exists."""
+
+        if "://" in location or Path(location).is_absolute():
+            return False
+        try:
+            resolved = (self.root / location).resolve()
+            return self.root in resolved.parents and not resolved.exists()
+        except (OSError, ValueError):
+            return True
 
     def _seal_evidence(self, entries: list[dict[str, Any]], where: str) -> None:
         """Digest new evidence files, and check a digest the caller supplied.
@@ -343,7 +378,10 @@ class KitStore:
                 )
 
     def evidence_problems(self, session: dict[str, Any]) -> tuple[list[str], int, int]:
-        """Changed evidence files, and counts of verified and missing ones."""
+        """Changed evidence files, and counts of verified and missing ones.
+
+        A location that never named a file has no digest and counts as missing.
+        """
 
         problems: list[str] = []
         verified = missing = 0
@@ -353,6 +391,7 @@ class KitStore:
             for entry in record.get("evidence") or []:
                 declared = entry.get("digest")
                 if not declared or not declared.startswith("sha256:"):
+                    missing += self._names_missing_file(entry["location"])
                     continue
                 path = self.evidence_file(entry["location"])
                 if path is None:
@@ -375,7 +414,7 @@ class KitStore:
         before it was chained, and the migration says so by its operation.
         """
 
-        with self.session_lock(session_id):
+        with self._existing_session_lock(session_id):
             session = self.load_session(session_id)
             if session["schema_version"] != 1:
                 raise ValidationError(f"session {session_id} is already at schema version {session['schema_version']}")
@@ -385,7 +424,7 @@ class KitStore:
         return session
 
     def add_attempt(self, session_id: str, input_payload: dict[str, Any]) -> dict[str, Any]:
-        with self.session_lock(session_id):
+        with self._existing_session_lock(session_id):
             return self._add_attempt(session_id, input_payload)
 
     def _add_attempt(self, session_id: str, input_payload: dict[str, Any]) -> dict[str, Any]:
@@ -415,7 +454,7 @@ class KitStore:
         return attempt
 
     def add_finding(self, session_id: str, input_payload: dict[str, Any]) -> dict[str, Any]:
-        with self.session_lock(session_id):
+        with self._existing_session_lock(session_id):
             return self._add_finding(session_id, input_payload)
 
     def _add_finding(self, session_id: str, input_payload: dict[str, Any]) -> dict[str, Any]:
@@ -434,7 +473,7 @@ class KitStore:
         return finding
 
     def update_finding(self, session_id: str, finding_id: str, input_payload: dict[str, Any]) -> dict[str, Any]:
-        with self.session_lock(session_id):
+        with self._existing_session_lock(session_id):
             return self._update_finding(session_id, finding_id, input_payload)
 
     def _update_finding(self, session_id: str, finding_id: str, input_payload: dict[str, Any]) -> dict[str, Any]:
@@ -458,6 +497,10 @@ class KitStore:
         merged = dict(current)
         merged.update(input_payload)
         merged["id"] = finding_id
+        patch = input_payload.get("reproduction")
+        if isinstance(patch, dict):
+            # A patch may restate only the reproduction fields it changes.
+            merged["reproduction"] = {**current["reproduction"], **patch}
         updated = normalize_finding(_count_reproduction_attempts(merged, input_payload.get("reproduction")))
         recorded = current.get("evidence") or []
         for before, entry in zip(recorded, updated["evidence"]):
@@ -484,7 +527,7 @@ class KitStore:
         return updated
 
     def close_session(self, session_id: str, status: str, decision: dict[str, Any]) -> dict[str, Any]:
-        with self.session_lock(session_id):
+        with self._existing_session_lock(session_id):
             return self._close_session(session_id, status, decision)
 
     def _close_session(self, session_id: str, status: str, decision: dict[str, Any]) -> dict[str, Any]:
@@ -542,7 +585,10 @@ class KitStore:
             details = "; ".join(f"{sid}: {problems[0]}" for sid, problems in sorted(broken.items()))
             raise ValidationError(f"integrity check failed for {len(broken)} session(s): {details}")
         if changed:
-            raise ValidationError(f"{len(changed)} evidence file(s) changed after they were recorded: {changed[0]}")
+            raise ValidationError(
+                f"{len(changed)} evidence file(s) changed after they were recorded: {changed[0]}. Restore the "
+                "recorded version to validate; cite a copy in the session's evidence folder next time"
+            )
         return {
             "sessions": len(sessions),
             "chained": sum(1 for item in sessions if integrity(item) == "chained"),

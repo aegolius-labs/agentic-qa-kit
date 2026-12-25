@@ -4,6 +4,78 @@ Agentic QA Kit is a plugin for evidence-centered software quality assurance, sup
 
 The design is derived from `Modern_Quality_Engineering_2026.md`: quality is a contextual claim supported by versioned evidence, not a test count or a green dashboard.
 
+## Getting started
+
+You need Python 3.11 or later on your path, and Git if your project uses it.
+There is nothing else to install.
+
+### Claude Code
+
+```bash
+claude plugin marketplace add aegolius-labs/agentic-qa-kit
+claude plugin install agentic-qa-kit@aegolius-labs-qa
+```
+
+Start a new Claude Code session in the project you want to check. The install
+serves both the CLI and the desktop app.
+
+### First run
+
+Ask in your own words. Naming a skill, such as `/agentic-qa-kit:qa-workflow`,
+also works.
+
+> Run a bounded QA pass on this project: find the riskiest behavior, test it
+> with the existing local commands, and keep the evidence. Stop after 30 minutes.
+
+The agent reads the project, writes a short test plan, runs it, and reports what
+it confirmed and what it did not test. It asks before installing dependencies,
+changing your code or tests, or touching an external service. It does not fix
+what it finds unless you ask.
+
+Follow up with requests such as:
+
+- "Reproduce the candidate finding and tell me if it is real."
+- "Close the session and give me the QA report."
+- "Make a backlog Bug from each confirmed finding." You supply the impact, effort
+  and business value.
+
+### What it leaves in your project
+
+Everything goes under `.agentic-qa/`: `manifest.json` is the project's QA policy,
+and `sessions/<session>/` holds each session's record and its evidence files.
+Commit the folder to keep the history and share it, or ignore `.agentic-qa/sessions/`
+to keep it on your machine. Evidence is raw command output, so check it for
+secrets before you commit it.
+
+### Updating
+
+Refresh the marketplace, update, and restart Claude Code:
+
+```bash
+claude plugin marketplace update aegolius-labs-qa
+claude plugin update agentic-qa-kit@aegolius-labs-qa
+```
+
+Claude Code shows the plugin's version as a short commit id, not a release
+number: the Claude Code manifests declare no version on purpose, so that each
+commit counts as a new version. A GitHub install made before 2026-10-06 is stuck
+at `0.1.0` and says it is already up to date; uninstall and install it once.
+
+### Codex and Antigravity
+
+For Codex, add this plugin to a local or repository marketplace and install it
+from the Plugins Directory.
+
+For Antigravity, clone this repository and run `agy plugin install ./agentic-qa-kit`
+from its parent directory. `agy plugin validate .` (agy 1.3.3) loads all six
+skills. It prints `[ok]` even when it skips a skill, so read the processed
+count, not the status.
+
+`skills/` is the single source of truth for behavior on every host and is
+auto-discovered. Each host reads its own thin manifest: `.claude-plugin/` for
+Claude Code, `.codex-plugin/plugin.json` for Codex, `.antigravity-plugin/plugin.json`
+for Antigravity. Skill content is never forked per host.
+
 ## Included workflows
 
 - `qa-workflow`: orchestrate a full lifecycle or resume at a requested stage.
@@ -17,60 +89,31 @@ The skills use the host's existing repository, shell, browser, and connector cap
 
 ## Local ledger
 
-`scripts/qa.py` manages compact JSON session records without executing tests on its own:
+The agent runs `scripts/qa.py` from the installed plugin, so you normally don't
+type these commands. It manages compact JSON session records and never executes
+tests on its own. To use it by hand, clone this repository and run it from there:
 
-```powershell
+```bash
 python scripts/qa.py init --root PATH_TO_TARGET
 python scripts/qa.py session-create --root PATH_TO_TARGET --input session.json
 python scripts/qa.py attempt-add SESSION_ID --root PATH_TO_TARGET --input attempt.json
 python scripts/qa.py finding-add SESSION_ID --root PATH_TO_TARGET --input finding.json
+python scripts/qa.py finding-update SESSION_ID FINDING_ID --root PATH_TO_TARGET --input patch.json
+python scripts/qa.py session-close SESSION_ID --root PATH_TO_TARGET --status completed --input decision.json
+python scripts/qa.py validate --root PATH_TO_TARGET
 python scripts/qa.py summary --root PATH_TO_TARGET --session SESSION_ID
 python scripts/qa.py metrics --root PATH_TO_TARGET --by quality-attribute
 python scripts/qa.py backlog-export SESSION_ID FINDING_ID --root PATH_TO_TARGET --input backlog-fields.json
 ```
+
+[examples/](examples/) has a payload for each input. `finding-update.json` is the
+`patch.json` above and holds only the fields to change. [docs/contracts.md](docs/contracts.md) has the rules.
 
 Generated target-project state lives under `.agentic-qa/`. A session record binds scope, target revision, charters, attempts, findings, limitations, and decision state. The engine records evidence supplied by the agent; it never turns a tool exit code into a business verdict by itself.
 
 ## Backlog boundary
 
 This repository does not manage a backlog. `qa-backlog-handoff` emits one `Bug` item compatible with the Agentic Backlog Kit ingestion contract. It does not prioritize, schedule, synchronize, or mutate GitHub. Those actions remain explicit workflows in `agentic-backlog-kit`.
-
-## Installing
-
-`skills/` is the single source of truth for behavior on every host and is
-auto-discovered. Each host reads its own thin manifest: `.claude-plugin/` for
-Claude Code, `.codex-plugin/plugin.json` for Codex, `.antigravity-plugin/plugin.json`
-for Antigravity. Skill content is never forked per host.
-
-Claude Code, from a checkout of this repository's parent directory:
-
-```powershell
-claude plugin marketplace add ./agentic-qa-kit
-claude plugin install agentic-qa-kit@aegolius-labs-qa
-```
-
-The same user-scoped install serves both the Claude Code CLI and the desktop app.
-
-A marketplace added from GitHub (`claude plugin marketplace add
-aegolius-labs/agentic-qa-kit`) installs a cached copy. To take new skills,
-refresh the marketplace, update, and restart Claude Code:
-
-```bash
-claude plugin marketplace update aegolius-labs-qa
-claude plugin update agentic-qa-kit@aegolius-labs-qa
-```
-
-Claude Code shows the plugin's version as a short commit id, not a release
-number: the Claude Code manifests declare no version on purpose, so that each
-commit counts as a new version. A GitHub install made before 2026-10-06 is stuck
-at `0.1.0` and says it is already up to date; uninstall and install it once.
-
-For Codex, add this plugin to a local or repository marketplace and install it
-from the Plugins Directory.
-
-Antigravity, from a checkout: `agy plugin install ./agentic-qa-kit`. `agy plugin validate .`
-(agy 1.3.3) loads all six skills. It prints `[ok]` even when it skips a skill,
-so read the processed count, not the status.
 
 ## Limitations
 
@@ -118,7 +161,9 @@ separate license; see [COMMERCIAL.md](COMMERCIAL.md).
 
 ## Plugin development
 
-For installed testing, install through a local marketplace, start a new
+For installed testing, install through a local marketplace
+(`claude plugin marketplace add ./agentic-qa-kit` from the checkout's parent
+directory, then the same `plugin install`), start a new
 top-level task, and exercise direct, indirect, incomplete, negative, and
 authorization-sensitive prompts. Note that a Claude Code directory marketplace
 installs in place, so the install resolves to the working tree; see

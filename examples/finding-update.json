@@ -1,0 +1,17 @@
+{
+  "status": "confirmed",
+  "confidence": "high",
+  "reproduction": {
+    "steps": [
+      "Calculate a total of 10.005"
+    ],
+    "reproducibility": "always"
+  },
+  "attempt_ids": [
+    "attempt-boundary",
+    "attempt-repeat"
+  ],
+  "acceptance_criteria": [
+    "10.005 produces 10.01 under the declared currency rounding rule"
+  ]
+}

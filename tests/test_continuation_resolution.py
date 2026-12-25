@@ -85,7 +85,7 @@ class ContinuationResolutionTests(unittest.TestCase):
         self.store.add_attempt("qa-second", {**attempt_input(), "id": "attempt-uncited", "evidence": uncited})
         self._update(resolved_by={"session_id": "qa-second", "attempt_ids": ["attempt-cited"]})
         description = self._export()["description"]
-        self.assertIn("1 attempts, plus 1 in the continuation", description)
+        self.assertIn("1 attempt, plus 1 in the continuation", description)
         self.assertIn("evidence/again.txt", description)
         self.assertNotIn("evidence/uncited.txt", description)
 

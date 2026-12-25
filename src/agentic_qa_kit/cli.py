@@ -92,7 +92,10 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _print(payload: Any) -> None:
-    print(json.dumps(payload, indent=2, ensure_ascii=False))
+    # A redirected stdout on Windows often uses a legacy code page. Escaped
+    # JSON survives any encoding; a failed print would hide a committed write.
+    encoding = (getattr(sys.stdout, "encoding", None) or "utf-8").lower().replace("_", "-")
+    print(json.dumps(payload, indent=2, ensure_ascii=encoding not in {"utf-8", "utf8"}))
 
 
 def _session_summary(session: dict[str, Any]) -> dict[str, Any]:
@@ -107,6 +110,7 @@ def _session_summary(session: dict[str, Any]) -> dict[str, Any]:
         "revision": session["target"]["revision"],
         "dirty": session["target"]["dirty"],
         "charters": len(session["charters"]),
+        "charters_blocked": sum(1 for charter in session["charters"] if charter["status"] == "blocked"),
         "attempts": len(session["attempts"]),
         "findings": counts,
         "gaps": len(session["gaps"]),
@@ -116,6 +120,8 @@ def _session_summary(session: dict[str, Any]) -> dict[str, Any]:
 
 
 def run(args: argparse.Namespace) -> Any:
+    if not Path(args.root).is_dir():
+        raise ValidationError(f"target root is not a directory: {args.root}")
     store = KitStore(args.root)
     if args.command == "init":
         return {"manifest": str(store.initialize(force=args.force))}

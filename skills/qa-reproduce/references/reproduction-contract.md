@@ -15,6 +15,12 @@ Confirmation requires all of:
 
 Repeated execution is not always necessary when one valid execution proves a deterministic invariant breach or irreversible state difference, but explain why the single witness is sufficient. Repeats of a stochastic or concurrency-sensitive result do not become independent evidence merely because there are more runs.
 
+## Updating the finding
+
+Payload shapes are in the plugin root's `examples/`, two levels above the skill's folder: `attempt.json`, `finding-update.json`, and `finding-resolution.json` for a closed session's candidate.
+
+`finding-update` takes a patch, and an omitted field keeps its value. A list replaces the old one, and `attempt_ids`, `evidence` and `limitations` may only grow: repeat the recorded entries in order, then add new ones. Cite test output copied into the session's `evidence/` folder, not the test file. The ledger digests a cited file, so a later edit to it fails `validate`.
+
 ## Minimization rules
 
 Preserve the failure predicate while reducing one dimension at a time:

@@ -10,6 +10,27 @@ computed version and promotes that section when it publishes.
 
 ### Fixed
 
+- A command no longer fails after its write was saved when the output
+  encoding, such as a legacy Windows code page, cannot show a character.
+- JSON input may start with a byte-order mark or be UTF-16, as Windows
+  PowerShell writes it. An unreadable input is a plain error, not a traceback.
+- `validate` counts evidence whose location never named an existing file as
+  `evidence_missing`. Before, a mistyped path went unreported.
+- `summary` reports `charters_blocked`, so a session closed as completed
+  without testing its charters no longer looks finished.
+- `finding-update` accepts a partial `reproduction` and keeps the other fields.
+- A mistyped session ID or a rejected continuation leaves no folder behind, a
+  mistyped `--root` is refused instead of created, and the errors for a missing
+  ledger or session say so.
+- `examples/` gains the two finding updates, one within an open session and one
+  that settles a closed session's candidate.
+- The skills say where payload shapes are, how to close a session, and to cite
+  copied output as evidence instead of a file that will change.
+
+## [0.17.2] - 2026-12-22
+
+### Fixed
+
 - `backlog-export` of a finding settled by a continuation now counts the
   continuation's attempts and lists their evidence. Before, the Bug understated
   how often the defect was reproduced.

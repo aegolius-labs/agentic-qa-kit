@@ -146,7 +146,7 @@ class StoreTests(unittest.TestCase):
         self.store.add_finding("qa-example", candidate_finding())
         self.assertEqual(
             self.store.validate_all(),
-            {"sessions": 1, "chained": 1, "unchained": 0, "attempts": 1, "findings": 1, "evidence_verified": 0, "evidence_missing": 0},
+            {"sessions": 1, "chained": 1, "unchained": 0, "attempts": 1, "findings": 1, "evidence_verified": 0, "evidence_missing": 2},
         )
 
 
