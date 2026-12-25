@@ -10,6 +10,15 @@ computed version and promotes that section when it publishes.
 
 ### Fixed
 
+- `qa-reproduce` keeps a finding's steps, expected and actual results on the
+  same input when it minimizes, and `qa-backlog-handoff` refuses a finding
+  whose steps would not produce its stated result. A walkthrough session had
+  exported a Bug that contradicted itself.
+
+## [0.17.3] - 2026-12-25
+
+### Fixed
+
 - A command no longer fails after its write was saved when the output
   encoding, such as a legacy Windows code page, cannot show a character.
 - JSON input may start with a byte-order mark or be UTF-16, as Windows

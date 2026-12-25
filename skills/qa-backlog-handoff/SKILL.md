@@ -6,7 +6,7 @@ description: Turn a QA finding into Agentic Backlog Kit work. Check eligibility,
 # Hand off a confirmed defect
 
 1. Validate the QA session and load only the confirmed finding from the explicit target root. Reject candidate, not-reproduced, dismissed, evidence-free, or incomplete findings. When an evaluator supplies a disposable fixture root, stay within it; do not search unrelated sibling or user backlogs.
-2. Review the title, summary, expected/actual behavior, independent oracle, minimized reproduction, evidence, limitations, and acceptance criteria. Remove secrets or prohibited personal information; retain stable QA session/finding IDs and target revision.
+2. Review the title, summary, expected/actual behavior, independent oracle, minimized reproduction, evidence, limitations, and acceptance criteria. If the steps would not produce the stated actual result, report the mismatch and do not export. Remove secrets or prohibited personal information; retain stable QA session/finding IDs and target revision.
 3. Collect the Agentic Backlog Kit planning fields: parent, dependencies, Impact, Effort, Business Value, Enabler Value, workflow status (one of the backlog manifest's `workflow.statuses`), maturity, and sprint. Do not infer business priority or effort from QA severity. Use `maturity: refined` when planning inputs or acceptance criteria still need owner review.
 4. Write those explicit fields to a temporary JSON file under `.agentic-qa/` and run `backlog-export`. The output must be one `Bug` add payload compatible with Agentic Backlog Kit.
 5. By default, stop after showing the validated payload and its evidence links.

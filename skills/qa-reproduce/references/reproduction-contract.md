@@ -21,6 +21,8 @@ Payload shapes are in the plugin root's `examples/`, two levels above the skill'
 
 `finding-update` takes a patch, and an omitted field keeps its value. A list replaces the old one, and `attempt_ids`, `evidence` and `limitations` may only grow: repeat the recorded entries in order, then add new ones. Cite test output copied into the session's `evidence/` folder, not the test file. The ledger digests a cited file, so a later edit to it fails `validate`.
 
+Steps, expected, actual and reproducibility must all describe one input. When a smaller witness replaces the original, repeat it first, then update all four in the same patch, because confirming fixes them. Name the input in any count, such as "`55.00 SAVE10` failed 3 of 3".
+
 ## Minimization rules
 
 Preserve the failure predicate while reducing one dimension at a time:
