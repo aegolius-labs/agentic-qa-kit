@@ -16,23 +16,24 @@ repository owns which kind of truth is `doc/authority-model.md` in
 In the composed system this kit owns **layer 5**: evidence about reality. It does
 not decide disposition and does not manage a backlog. The framework chooses a
 finding's disposition when it consumes the finding, and records the choice and
-the reason (owner decision, 2026-11-11). A finding has exactly two legitimate
-dispositions:
+the reason (owner decision, 2026-11-11). What can happen to a finding:
 
 - `revert-node` — the defect falls inside existing accepted intent, so the
   responsible Intention DAG node is reverted to an open state and the work
   regenerates from the diff. No new work item is created. This is the default
   inside a full `aio-agentic-sdlc` pipeline.
-- `bug-handoff` — the defect falls outside modeled intent, or this kit is being
-  used standalone. Emit one Bug payload for Agentic Backlog Kit ingestion.
+- A person answers — the defect falls outside accepted intent. They want a new
+  requirement for it, or leave it (owner decision, 2026-12-25).
+- `bug-handoff` — this kit is used standalone. Emit one Bug payload for Agentic
+  Backlog Kit ingestion.
 
 This kit supplies the evidence for that choice: the confirmed finding, its
 reproduction and its limitations. The ledger has no disposition field for it,
 and it can't export findings to the framework yet. The framework's side of that
 contract (Seam B) is built: `aqk-findings` version 1. This kit's side is Q17.
-Emitting a Bug payload for a defect that belongs to an existing accepted node
-creates a second competing record of the same work and is a contract violation,
-so inside a full pipeline do not hand off a Bug before the framework has chosen.
+Inside a project that uses the framework, a Bug payload is a second competing
+record of the same work and a contract violation, so `backlog-export` refuses
+there.
 
 Used standalone, `bug-handoff` is the only disposition available. That is a
 supported configuration, not a degraded mode.

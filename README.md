@@ -113,7 +113,7 @@ Generated target-project state lives under `.agentic-qa/`. A session record bind
 
 ## Backlog boundary
 
-This repository does not manage a backlog. `qa-backlog-handoff` emits one `Bug` item compatible with the Agentic Backlog Kit ingestion contract. It does not prioritize, schedule, synchronize, or mutate GitHub. Those actions remain explicit workflows in `agentic-backlog-kit`.
+This repository does not manage a backlog. `qa-backlog-handoff` emits one `Bug` item compatible with the Agentic Backlog Kit ingestion contract. In a project that uses `aio-agentic-sdlc` it refuses, because that framework decides what happens to a finding. It does not prioritize, schedule, synchronize, or mutate GitHub. Those actions remain explicit workflows in `agentic-backlog-kit`.
 
 ## Limitations
 
@@ -146,10 +146,11 @@ item names the roadmap entry that tracks it.
   payload. Ingestion and GitHub synchronization happen in that kit, under its
   plan and confirmation rules.
 - **No return path into aio-agentic-sdlc yet.** Inside that framework, a
-  finding should usually reopen the responsible Intention node instead of
-  becoming a Bug, and the framework makes that choice. The framework's side of
+  finding never becomes a Bug. It reopens the responsible Intention node, or a
+  person decides whether it needs a new requirement. The framework's side of
   that contract (Seam B) is built: `aqk-findings` version 1. This kit's export
-  (Q17) is not, so today the kit hands off Bugs only.
+  (Q17) is not, so there the agent carries the
+  finding over by hand, and the framework can't record the reopening.
 - **Known open findings** are tracked in [ROADMAP.md](ROADMAP.md), including
   the Q09 self-QA results.
 

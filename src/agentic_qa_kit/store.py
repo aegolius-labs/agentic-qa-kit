@@ -138,6 +138,10 @@ def atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
 
 DEFAULT_EVIDENCE_ROOT = ".agentic-qa/sessions"
 
+# Git may rewrite line endings on commit or checkout, which would change a
+# digested evidence file. `-text` keeps the bytes. Lock files are local state.
+GIT_FILES = {".gitattributes": "* -text\n", ".gitignore": ".session.lock\n"}
+
 
 class KitStore:
     def __init__(self, root: Path | str):
@@ -177,7 +181,30 @@ class KitStore:
         payload = self.default_manifest()
         validate_manifest(payload)
         atomic_write_json(self.manifest_path, payload)
+        self._write_git_files()
         return self.manifest_path
+
+    def _write_git_files(self) -> None:
+        """Let a committed ledger validate in any clone; never replace a file that is there."""
+
+        sessions_root = self.sessions_root
+        folders = [self.control_root]
+        # A root that is the repository itself would apply the rules to the whole project.
+        if self.control_root not in sessions_root.parents and sessions_root not in (self.root, self.control_root):
+            folders.append(sessions_root)
+        for folder in folders:
+            folder.mkdir(parents=True, exist_ok=True)
+            for name, content in GIT_FILES.items():
+                try:
+                    with open(folder / name, "x", encoding="utf-8", newline="\n") as stream:
+                        stream.write(content)
+                except FileExistsError:
+                    continue
+
+    def uses_sdlc_framework(self) -> bool:
+        """Whether aio-agentic-sdlc manages this project's work."""
+
+        return (self.root / ".aio-agentic-sdlc" / "intention-dag.yaml").is_file()
 
     def load_manifest(self) -> dict[str, Any]:
         if not self.manifest_path.exists():
@@ -249,6 +276,7 @@ class KitStore:
             if path.exists():
                 raise ValidationError(f"session already exists: {session['id']}")
             self._commit(session, "session-create", None)
+        self._write_git_files()  # for a ledger initialized by an earlier version
         return session
 
     def _validate_continuation(

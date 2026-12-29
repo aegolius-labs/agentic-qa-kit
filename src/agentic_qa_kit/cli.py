@@ -163,6 +163,11 @@ def run(args: argparse.Namespace) -> Any:
         session = store.migrate_session(args.session_id)
         return {"session": session["id"], "schema_version": session["schema_version"], "integrity": integrity(session)}
     if args.command == "backlog-export":
+        if store.uses_sdlc_framework():
+            raise ValidationError(
+                "this project uses aio-agentic-sdlc, which decides what happens to a finding and builds nothing "
+                "from a Bug; take the confirmed finding to its manage-sdlc skill instead"
+            )
         session = store.load_session(args.session_id)
         finding = next((item for item in session["findings"] if item["id"] == args.finding_id), None)
         if finding is None:
