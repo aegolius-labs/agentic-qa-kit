@@ -28,7 +28,7 @@ Claude Code, Codex and Antigravity are equally supported hosts (owner decision, 
 - Discovery is read-only by default. Writes, destructive operations, production exposure, sensitive data, external messages, and unbounded cost require explicit authorization.
 - No MCP server is planned until evaluations demonstrate a missing controlled capability or an unacceptable tool/context cost.
 - Backlog handoff produces a confirmed Bug payload only. Agentic Backlog Kit owns planning and synchronization.
-- Composed with `aio-agentic-sdlc`, the framework chooses whether a finding reopens an Intention node (`revert-node`) or becomes a Bug (`bug-handoff`), and records that choice (owner decision, 2026-11-11). This kit supplies the evidence and does not choose. Standalone, `bug-handoff` is the only disposition.
+- Composed with `aio-agentic-sdlc`, the framework chooses whether a finding reopens an Intention node (`revert-node`) or a person is asked about it, and records that choice (owner decisions, 2026-11-11 and 2026-12-25). It never becomes a Bug there, and `backlog-export` refuses. This kit supplies the evidence and does not choose. Standalone, `bug-handoff` is the only disposition.
 
 ## Milestones
 

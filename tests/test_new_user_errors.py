@@ -130,6 +130,51 @@ class NewUserErrorTests(unittest.TestCase):
                 self.assertEqual("confirmed", updated["status"])
                 self.assertEqual(["Default currency configuration"], updated["reproduction"]["preconditions"])
 
+    def test_committed_evidence_validates_in_a_clone_whatever_git_does_to_line_endings(self) -> None:
+        def git(*arguments: str, cwd: Path) -> None:
+            subprocess.run(["git", *arguments], cwd=cwd, check=True, capture_output=True, timeout=60)
+
+        self.store.initialize()
+        self.store.create_session(session_input())
+        evidence = self.store.sessions_root / "qa-example" / "evidence"
+        evidence.mkdir()
+        entries = []
+        for name, content in (("crlf.txt", b"one\r\ntwo\r\n"), ("lf.txt", b"one\ntwo\n")):
+            (evidence / name).write_bytes(content)
+            entries.append({"kind": "log", "location": f".agentic-qa/sessions/qa-example/evidence/{name}"})
+        self.store.add_attempt("qa-example", {**attempt_input(), "evidence": entries})
+        git("init", "-q", cwd=self.root)
+        git("-c", "core.autocrlf=true", "add", "-A", cwd=self.root)
+        git("-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "ledger", cwd=self.root)
+        for autocrlf in ("true", "false"):
+            with self.subTest(autocrlf=autocrlf):
+                clone = self.root.parent / f"clone-{autocrlf}"
+                git("-c", f"core.autocrlf={autocrlf}", "clone", "-q", str(self.root), str(clone), cwd=self.root.parent)
+                self.assertEqual(2, KitStore(clone).validate_all()["evidence_verified"])
+                self.assertEqual([], list(clone.rglob(".session.lock")))
+
+    def test_git_files_never_replace_the_users_and_reach_older_ledgers(self) -> None:
+        self.store.initialize()
+        attributes = self.store.control_root / ".gitattributes"
+        attributes.write_text("mine", encoding="utf-8")
+        (self.store.control_root / ".gitignore").unlink()
+        self.store.create_session(session_input())
+        self.assertEqual("mine", attributes.read_text(encoding="utf-8"))
+        self.assertTrue((self.store.control_root / ".gitignore").exists())
+
+    def test_backlog_export_refuses_in_a_project_the_framework_manages(self) -> None:
+        self._start()
+        self.store.add_attempt("qa-example", attempt_input())
+        self.store.add_finding("qa-example", example("finding"))
+        fields = self._input(json.dumps(example("backlog-fields")).encode())
+        command = ("backlog-export", "qa-example", "finding-rounding", "--root", str(self.root), "--input", fields)
+        self.assertEqual(0, self._qa(*command).returncode)
+        (self.root / ".aio-agentic-sdlc").mkdir()
+        (self.root / ".aio-agentic-sdlc" / "intention-dag.yaml").write_text("nodes: []\n", encoding="utf-8")
+        result = self._qa(*command)
+        self.assertEqual(2, result.returncode)
+        self.assertIn(b"manage-sdlc", result.stderr)
+
     def test_summary_shows_that_a_completed_session_tested_nothing(self) -> None:
         self._start()
         self.store.close_session("qa-example", "completed", decision())

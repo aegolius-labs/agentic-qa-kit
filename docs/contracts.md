@@ -111,6 +111,13 @@ continuation, its attempts and its target revision, and lists the evidence of
 the attempts cited. No other write to a closed
 session's findings is accepted.
 
+## Committing the ledger
+
+`init` and `session-create` add a `.gitattributes` and a `.gitignore` to
+`.agentic-qa/`, and to an evidence root elsewhere unless it is the repository
+root. They stop Git from rewriting line endings, which would change a digested
+evidence file, and leave out lock files. An existing file is never replaced.
+
 ## Receipts
 
 A schema-version-2 session carries `receipts`, one per accepted write:
@@ -186,6 +193,11 @@ Every change to a session holds an exclusive operating-system lock on `.session.
 ## Backlog handoff
 
 The export is a single Agentic Backlog Kit `Bug` add payload. It requires explicit planning inputs and includes the QA session/finding IDs in the description. Its `source`, `agentic-qa-kit:session=<session>;finding=<finding>`, is unique in the receiving manifest, so the backlog kit refuses a second item for the same finding. Export does not ingest or synchronize the item.
+
+In a project that uses `aio-agentic-sdlc`, recognized by
+`.aio-agentic-sdlc/intention-dag.yaml`, `backlog-export` refuses. That
+framework decides what happens to a finding, and a Bug would be a second record
+of the same work (its `doc/authority-model.md`).
 
 ## Stable surface and versioning
 

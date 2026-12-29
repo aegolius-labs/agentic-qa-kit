@@ -10,6 +10,17 @@ computed version and promotes that section when it publishes.
 
 ### Fixed
 
+- A committed ledger validates in another clone. Git's line-ending conversion
+  could change an evidence file, and `validate` then reported tampering. The
+  ledger now adds a `.gitattributes` and a `.gitignore` for its lock files.
+- `backlog-export` refuses in a project that uses aio-agentic-sdlc, and the
+  skills send the finding to that framework. A Bug there was a second record
+  that nothing builds from.
+
+## [0.17.4] - 2026-12-25
+
+### Fixed
+
 - `qa-reproduce` keeps a finding's steps, expected and actual results on the
   same input when it minimizes, and `qa-backlog-handoff` refuses a finding
   whose steps would not produce its stated result. A walkthrough session had
